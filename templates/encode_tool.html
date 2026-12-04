@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', path='/css/encode-tool.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-[1500px] px-5 pb-20 pt-10 sm:px-7 sm:pt-14 lg:px-10">
+  <div class="mb-7 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+    <div>
+      <div class="mb-3 flex items-center gap-2 text-xs font-medium text-ink-500">
+        <a class="transition-colors hover:text-ink-950" href="/">工具箱</a>
+        <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>编码与解码工具</span>
+      </div>
+      <h1 class="text-3xl font-semibold tracking-[-0.04em] sm:text-[2.6rem]">编码与 URL，一站完成</h1>
+      <p class="mt-3 max-w-2xl text-sm leading-6 text-ink-500 sm:text-base">
+        Base64 文本与图片编解码、URL 转换和 Query 参数解析，全部在浏览器本地完成。
+      </p>
+    </div>
+    <div class="flex w-fit items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-700">
+      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3.5 19 6v5.4c0 4.2-2.9 7.6-7 9.1-4.1-1.5-7-4.9-7-9.1V6l7-2.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      数据不会上传服务器
+    </div>
+  </div>
+
+  <div class="encode-tabs" role="tablist" aria-label="编码工具">
+    <button id="encode-tab-base64" type="button" class="encode-tab is-active" data-encode-tab="base64" role="tab" aria-selected="true" aria-controls="encode-panel-base64">
+      <span class="encode-tab-icon" aria-hidden="true">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none"><path d="M7 8.5 3.5 12 7 15.5M17 8.5l3.5 3.5-3.5 3.5M14 5l-4 14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      Base64 编解码
+    </button>
+    <button id="encode-tab-url" type="button" class="encode-tab" data-encode-tab="url" role="tab" aria-selected="false" aria-controls="encode-panel-url">
+      <span class="encode-tab-icon" aria-hidden="true">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1.1-1.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      URL 编解码
+    </button>
+  </div>
+
+  <div id="encode-panel-base64" class="encode-panel" role="tabpanel" aria-labelledby="encode-tab-base64">
+    <div class="encode-subtabs" role="tablist" aria-label="Base64 模式">
+      <button id="base64-text-tab" type="button" class="encode-subtab is-active" data-base64-mode="text" role="tab" aria-selected="true" aria-controls="base64-text-mode">文本模式</button>
+      <button id="base64-image-tab" type="button" class="encode-subtab" data-base64-mode="image" role="tab" aria-selected="false" aria-controls="base64-image-mode">图片模式</button>
+    </div>
+
+    <div id="base64-text-mode" class="base64-mode" role="tabpanel" aria-labelledby="base64-text-tab">
+      <div class="encode-workspace-grid">
+        <section class="encode-card">
+          <div class="encode-card-header">
+            <div>
+              <p class="encode-card-title">输入内容</p>
+              <p class="encode-card-subtitle">支持中文与 UTF-8 文本</p>
+            </div>
+            <span id="base64-direction-label" class="encode-pill">文本 → Base64</span>
+          </div>
+          <div class="encode-editor-shell">
+            <textarea id="base64-text-input" class="encode-textarea" spellcheck="false" aria-label="Base64 文本输入" placeholder="输入要编码的文本，或粘贴需要解码的 Base64…"></textarea>
+          </div>
+          <div class="encode-card-footer">
+            <span id="base64-input-meta">0 字符</span>
+            <button id="base64-clear-text" type="button" class="encode-text-button">清空</button>
+          </div>
+        </section>
+
+        <section class="encode-card">
+          <div class="encode-card-header">
+            <div>
+              <p class="encode-card-title">转换结果</p>
+              <p class="encode-card-subtitle">UTF-8 安全处理，无乱码</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="base64-swap" type="button" class="encode-mini-button" title="交换输入输出" disabled>
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 7h12m0 0-4-4m4 4-4 4M17 17H5m0 0 4-4m-4 4 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                交换
+              </button>
+              <button id="base64-copy-text-result" type="button" class="encode-mini-button" title="复制结果" aria-label="复制 Base64 文本结果" disabled>
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="encode-editor-shell encode-editor-result">
+            <textarea id="base64-text-output" class="encode-textarea" readonly aria-label="Base64 转换结果" placeholder="转换结果将在这里显示"></textarea>
+          </div>
+          <div class="encode-card-footer">
+            <button type="button" class="encode-action encode-action-primary" data-base64-action="encode">编码</button>
+            <button type="button" class="encode-action" data-base64-action="decode">解码</button>
+            <span id="base64-output-meta" class="ml-auto">0 字符</span>
+          </div>
+        </section>
+      </div>
+      <div id="base64-text-error" class="encode-error hidden" role="alert"></div>
+    </div>
+
+    <div id="base64-image-mode" class="base64-mode hidden" role="tabpanel" aria-labelledby="base64-image-tab">
+      <section class="encode-card">
+        <label id="base64-image-dropzone" for="base64-image-input" class="encode-dropzone">
+          <input id="base64-image-input" type="file" accept="image/*" class="sr-only">
+          <span class="encode-dropzone-icon" aria-hidden="true">
+            <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="9.5" r="1.5" stroke="currentColor" stroke-width="1.6"/><path d="m5.8 17 4.1-4.1 2.7 2.5 2.3-2.2 3.5 3.6M12 1v4M10 3h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <p class="text-lg font-semibold tracking-[-0.02em]">拖拽图片到这里，或点击选择</p>
+          <p class="mt-2 text-xs text-ink-500">支持 PNG、JPG、WEBP、GIF 等图片，最大 30 MB</p>
+        </label>
+
+        <div id="base64-image-result" class="hidden">
+          <div class="encode-image-overview">
+            <div class="encode-image-preview"><img id="base64-image-preview" alt="Base64 图片预览"></div>
+            <div class="min-w-0 flex-1">
+              <p id="base64-image-name" class="truncate text-sm font-semibold"></p>
+              <p id="base64-image-meta" class="mt-1 text-xs text-ink-500"></p>
+              <div class="mt-4 flex flex-wrap gap-2">
+                <button id="base64-image-change" type="button" class="encode-action">更换图片</button>
+                <button id="base64-image-clear" type="button" class="encode-action encode-action-muted">清除</button>
+              </div>
+            </div>
+          </div>
+          <div class="mt-5 grid gap-4 xl:grid-cols-2">
+            <div class="encode-output-card">
+              <div class="encode-output-heading">
+                <div><p class="text-xs font-semibold">纯 Base64 字符串</p><p class="mt-0.5 text-[10px] text-ink-500">不含 MIME 类型前缀</p></div>
+                <button id="base64-image-copy-plain" type="button" class="encode-mini-button">复制</button>
+              </div>
+              <textarea id="base64-image-plain" class="encode-base64-output" readonly aria-label="图片纯 Base64 字符串"></textarea>
+            </div>
+            <div class="encode-output-card">
+              <div class="encode-output-heading">
+                <div><p class="text-xs font-semibold">完整 Data URI</p><p class="mt-0.5 text-[10px] text-ink-500">可直接用于 img src 或 CSS</p></div>
+                <button id="base64-image-copy-uri" type="button" class="encode-mini-button">复制</button>
+              </div>
+              <textarea id="base64-image-uri" class="encode-base64-output" readonly aria-label="图片完整 Data URI"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div id="base64-image-error" class="encode-error hidden" role="alert"></div>
+    </div>
+  </div>
+
+  <div id="encode-panel-url" class="encode-panel hidden" role="tabpanel" aria-labelledby="encode-tab-url">
+    <div class="encode-workspace-grid">
+      <section class="encode-card">
+        <div class="encode-card-header">
+          <div><p class="encode-card-title">URL 输入</p><p class="encode-card-subtitle">支持中文、空格与完整查询参数</p></div>
+          <button id="url-clear" type="button" class="encode-text-button">清空</button>
+        </div>
+        <div class="encode-editor-shell">
+          <textarea id="url-input" class="encode-textarea" spellcheck="false" aria-label="URL 输入" placeholder="https://example.com/教程?name=张三&amp;page=1"></textarea>
+        </div>
+        <div class="encode-card-footer"><span>根据场景选择不同的编码方式</span><span id="url-input-meta">0 字符</span></div>
+      </section>
+
+      <section class="encode-card">
+        <div class="encode-card-header">
+          <div><p class="encode-card-title">转换结果</p><p class="encode-card-subtitle">非法百分号编码会给出提示</p></div>
+          <button id="url-copy" type="button" class="encode-mini-button" disabled>复制</button>
+        </div>
+        <div class="encode-editor-shell encode-editor-result">
+          <textarea id="url-output" class="encode-textarea" readonly aria-label="URL 转换结果" placeholder="转换结果将在这里显示"></textarea>
+        </div>
+        <div class="encode-card-footer flex-wrap">
+          <button type="button" class="encode-action encode-action-primary" data-url-action="component">编码参数值</button>
+          <button type="button" class="encode-action" data-url-action="url">编码完整 URL</button>
+          <button type="button" class="encode-action" data-url-action="decode">解码</button>
+        </div>
+      </section>
+    </div>
+    <div id="url-error" class="encode-error hidden" role="alert"></div>
+
+    <section class="encode-card mt-5">
+      <div class="encode-card-header">
+        <div><p class="encode-card-title">Query 参数解析</p><p class="encode-card-subtitle">实时拆解完整 URL 中的查询参数</p></div>
+        <span id="url-query-count" class="encode-pill">0 个参数</span>
+      </div>
+      <div class="query-table-wrap">
+        <table class="query-table">
+          <thead><tr><th scope="col">Key</th><th scope="col">Value</th><th scope="col" class="text-right">操作</th></tr></thead>
+          <tbody id="url-query-body"></tbody>
+        </table>
+        <div id="url-query-empty" class="query-empty">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>输入带 ?key=value 的完整 URL 后自动解析</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='/js/encode-tool.js') }}"></script>
+{% endblock %}
+

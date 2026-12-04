@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', path='/css/cron-tool.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-[1500px] px-5 pb-20 pt-10 sm:px-7 sm:pt-14 lg:px-10">
+  <div class="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+    <div>
+      <div class="mb-3 flex items-center gap-2 text-xs font-medium text-ink-500">
+        <a class="transition-colors hover:text-ink-950" href="/">工具箱</a>
+        <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>Cron 表达式生成器与解析</span>
+      </div>
+      <h1 class="text-3xl font-semibold tracking-[-0.04em] sm:text-[2.6rem]">让定时任务按预期运行</h1>
+      <p class="mt-3 max-w-2xl text-sm leading-6 text-ink-500 sm:text-base">
+        可视化生成 Cron 表达式，实时翻译语义并预览未来执行时间。
+      </p>
+    </div>
+    <div class="flex w-fit items-center gap-2 rounded-full border border-teal-200/80 bg-teal-50 px-3.5 py-2 text-xs font-medium text-teal-700">
+      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+      本地生成与时区计算
+    </div>
+  </div>
+
+  <div class="cron-layout">
+    <section class="cron-main" aria-labelledby="cron-builder-heading">
+      <div class="cron-card cron-expression-card">
+        <div class="cron-card-header">
+          <div class="flex items-center gap-3">
+            <span class="cron-step-icon" aria-hidden="true">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none">
+                <rect x="3.5" y="4.5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.7"/>
+                <path d="M8 3v3M16 3v3M3.5 9h17M8 13h2M14 13h2M8 16.5h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <div>
+              <h2 id="cron-builder-heading" class="text-sm font-semibold tracking-[-0.01em]">Cron 表达式</h2>
+              <p class="mt-1 text-[11px] text-ink-500">支持 5 位 Linux Crontab 与 6 位扩展格式</p>
+            </div>
+          </div>
+          <div id="cron-parse-status" class="cron-status is-idle">
+            <span class="cron-status-dot"></span>
+            <span id="cron-status-label">加载解析器</span>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="cron-format-switch" role="group" aria-label="Cron 格式">
+              <button type="button" data-cron-format="5" class="is-active">5 位 · Linux</button>
+              <button type="button" data-cron-format="6">6 位 · 含秒</button>
+            </div>
+            <span id="cron-field-summary" class="text-[10px] text-ink-400">分 时 日 月 周</span>
+          </div>
+
+          <div id="cron-input-shell" class="cron-expression-shell mt-4">
+            <input id="cron-expression" class="cron-expression-input" type="text" spellcheck="false" autocomplete="off" aria-label="Cron 表达式" value="*/5 * * * *">
+            <button id="cron-copy-expression" type="button" class="cron-copy-button" aria-label="复制 Cron 表达式">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div id="cron-error" class="cron-error hidden" role="alert"></div>
+
+          <div class="mt-4 flex flex-wrap gap-2">
+            <button type="button" class="cron-preset" data-cron-preset="every-minute">每分钟</button>
+            <button type="button" class="cron-preset" data-cron-preset="every-five-minutes">每 5 分钟</button>
+            <button type="button" class="cron-preset" data-cron-preset="daily-midnight">每天凌晨 0 点</button>
+            <button type="button" class="cron-preset" data-cron-preset="monday-nine">每周一早上 9 点</button>
+            <button type="button" class="cron-preset" data-cron-preset="monthly-first">每月 1 号凌晨</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cron-card mt-5">
+        <div class="cron-card-header">
+          <div>
+            <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-400">Visual Builder</p>
+            <h2 class="mt-1 text-base font-semibold tracking-[-0.02em]">可视化生成器</h2>
+          </div>
+          <span class="cron-builder-hint">选择维度后配置取值</span>
+        </div>
+
+        <div class="cron-field-tabs" id="cron-field-tabs" role="tablist" aria-label="Cron 字段">
+          <button type="button" data-cron-field="second" class="cron-field-tab hidden" role="tab" aria-selected="false">秒 <code id="cron-field-chip-second">*</code></button>
+          <button type="button" data-cron-field="minute" class="cron-field-tab is-active" role="tab" aria-selected="true">分 <code id="cron-field-chip-minute">*/5</code></button>
+          <button type="button" data-cron-field="hour" class="cron-field-tab" role="tab" aria-selected="false">时 <code id="cron-field-chip-hour">*</code></button>
+          <button type="button" data-cron-field="day" class="cron-field-tab" role="tab" aria-selected="false">日 <code id="cron-field-chip-day">*</code></button>
+          <button type="button" data-cron-field="month" class="cron-field-tab" role="tab" aria-selected="false">月 <code id="cron-field-chip-month">*</code></button>
+          <button type="button" data-cron-field="weekday" class="cron-field-tab" role="tab" aria-selected="false">周 <code id="cron-field-chip-weekday">*</code></button>
+        </div>
+
+        <div class="cron-field-panel">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 id="cron-active-field-title" class="text-sm font-semibold">分钟</h3>
+              <p id="cron-active-field-description" class="mt-1 text-[10px] text-ink-400">设置每小时内的第几分钟执行</p>
+            </div>
+            <code id="cron-active-field-value" class="cron-field-value">*/5</code>
+          </div>
+
+          <div id="cron-mode-switch" class="cron-mode-switch mt-4" role="group" aria-label="取值方式">
+            <button type="button" data-cron-mode="every" class="is-active">每次 (*)</button>
+            <button type="button" data-cron-mode="range">周期范围</button>
+            <button type="button" data-cron-mode="step">间隔步长</button>
+            <button type="button" data-cron-mode="specific">指定数值</button>
+          </div>
+
+          <div id="cron-mode-every" class="cron-mode-panel hidden">
+            <p>当前维度不限制，使用通配符 <code>*</code>。</p>
+          </div>
+
+          <div id="cron-mode-range" class="cron-mode-panel hidden">
+            <div class="grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
+              <label class="cron-small-label">开始值<select id="cron-range-start" class="cron-select"></select></label>
+              <span class="hidden pb-2.5 text-xs text-ink-300 sm:block">至</span>
+              <label class="cron-small-label">结束值<select id="cron-range-end" class="cron-select"></select></label>
+            </div>
+            <p class="mt-3 text-[10px] text-ink-400">生成结果示例：<code id="cron-range-preview">1-5</code></p>
+          </div>
+
+          <div id="cron-mode-step" class="cron-mode-panel hidden">
+            <label class="cron-small-label max-w-xs">每隔多少个单位
+              <div class="flex items-stretch">
+                <span class="cron-step-prefix">*/</span>
+                <input id="cron-step-value" type="number" min="1" step="1" class="cron-step-input" aria-label="间隔步长">
+              </div>
+            </label>
+            <p class="mt-3 text-[10px] text-ink-400">生成结果示例：<code id="cron-step-preview">*/5</code></p>
+          </div>
+
+          <div id="cron-mode-specific" class="cron-mode-panel hidden">
+            <p class="mb-3 text-[10px] text-ink-400">可同时勾选多个具体值，选中项会组合为逗号列表。</p>
+            <div id="cron-specific-values" class="cron-value-grid"></div>
+          </div>
+
+          <div id="cron-custom-notice" class="cron-custom-notice hidden">
+            <p>当前字段使用了生成器暂不支持的高级语法，可直接在上方表达式输入框编辑。选择一个取值方式即可重新生成该字段。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="cron-side" aria-labelledby="cron-results-heading">
+      <div class="cron-card">
+        <div class="cron-description-card">
+          <span class="cron-quote-icon" aria-hidden="true">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none"><path d="M8 9H5.5A2.5 2.5 0 0 0 3 11.5v3A2.5 2.5 0 0 0 5.5 17H8v-4H5m10 4h2.5a2.5 2.5 0 0 0 2.5-2.5v-3A2.5 2.5 0 0 0 17.5 9H15v4h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <div class="min-w-0">
+            <p class="text-[10px] font-semibold uppercase tracking-[0.15em] text-teal-600/70">自然语言解析</p>
+            <p id="cron-description" class="mt-2 text-base font-semibold leading-7 tracking-[-0.015em] text-ink-900">正在解析表达式…</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="cron-card mt-5" aria-labelledby="cron-results-heading">
+        <div class="cron-card-header">
+          <div>
+            <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-400">Upcoming Runs</p>
+            <h2 id="cron-results-heading" class="mt-1 text-base font-semibold tracking-[-0.02em]">未来执行时间</h2>
+          </div>
+          <select id="cron-run-count" class="cron-run-select" aria-label="未来执行次数">
+            <option value="5">5 次</option>
+            <option value="10" selected>10 次</option>
+          </select>
+        </div>
+        <div class="cron-timezone-row">
+          <span>本地时区</span>
+          <code id="cron-timezone">Asia/Shanghai</code>
+        </div>
+        <div id="cron-run-list" class="cron-run-list"></div>
+        <div id="cron-runs-empty" class="cron-runs-empty hidden">
+          修正表达式后将显示未来执行时间
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="mt-5 flex items-start gap-3 rounded-2xl border border-black/[0.055] bg-white/45 px-4 py-3.5 text-xs leading-5 text-ink-500">
+    <svg class="mt-0.5 h-4 w-4 shrink-0 text-teal-500" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <p>周字段采用 <code>0-6</code> 表示周日到周六。6 位格式依次为“秒 分 时 日 月 周”，执行时间按当前浏览器时区计算。</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/cronstrue@3.51.0/dist/cronstrue-i18n.min.js"></script>
+<script src="{{ url_for('static', path='/js/cron-tool.js') }}"></script>
+{% endblock %}
+

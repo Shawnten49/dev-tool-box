@@ -1,0 +1,579 @@
+.regex-workbench,
+.regex-sidebar {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.065);
+  border-radius: 1.6rem;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 14px 40px -28px rgba(15, 23, 42, 0.32);
+  backdrop-filter: blur(12px);
+}
+
+.regex-workbench-header {
+  display: flex;
+  min-height: 4.7rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.055);
+  padding: 0.85rem 1rem;
+}
+
+@media (min-width: 640px) {
+  .regex-workbench-header {
+    padding-inline: 1.25rem;
+  }
+}
+
+.regex-step-icon {
+  display: grid;
+  width: 2.45rem;
+  height: 2.45rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(8, 145, 178, 0.1);
+  border-radius: 0.8rem;
+  background: #ecfeff;
+  color: #0891b2;
+}
+
+.regex-status {
+  display: inline-flex;
+  min-height: 1.75rem;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 9999px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.regex-status-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 9999px;
+  background: currentColor;
+}
+
+.regex-status.is-empty {
+  background: #f8f8fa;
+  color: #6f7480;
+}
+
+.regex-status.is-valid {
+  border-color: rgba(16, 185, 129, 0.14);
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.regex-status.is-error {
+  border-color: rgba(244, 63, 94, 0.14);
+  background: #fff1f2;
+  color: #e11d48;
+}
+
+.regex-status.is-running {
+  border-color: rgba(8, 145, 178, 0.14);
+  background: #ecfeff;
+  color: #0891b2;
+}
+
+.regex-expression-shell {
+  display: flex;
+  min-width: 0;
+  height: 3.15rem;
+  align-items: center;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 0.85rem;
+  background: #fbfbfa;
+  padding: 0 0.6rem 0 0.8rem;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.regex-expression-shell:focus-within {
+  border-color: rgba(8, 145, 178, 0.38);
+  box-shadow: 0 0 0 4px rgba(8, 145, 178, 0.05);
+}
+
+.regex-expression-shell.is-invalid {
+  border-color: rgba(244, 63, 94, 0.4);
+  box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.045);
+}
+
+.regex-delimiter {
+  color: #a3a6ae;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.1rem;
+  font-weight: 500;
+  user-select: none;
+}
+
+.regex-pattern-input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  padding: 0 0.55rem;
+  color: #12151c;
+  font-family: ui-monospace, SFMono-Regular, "Cascadia Code", Menlo, monospace;
+  font-size: 0.82rem;
+  outline: none;
+}
+
+.regex-pattern-input::placeholder {
+  color: #b8bbc3;
+}
+
+.regex-flags-display {
+  min-width: 2.75rem;
+  border-radius: 0.4rem;
+  background: #e8faff;
+  padding: 0.28rem 0.45rem;
+  color: #0e7490;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.regex-flag {
+  display: inline-flex;
+  min-height: 1.95rem;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.32rem;
+  border: 1px solid rgba(0, 0, 0, 0.065);
+  border-radius: 0.5rem;
+  background: #fff;
+  padding: 0 0.55rem;
+  transition: 160ms ease;
+}
+
+.regex-flag:hover {
+  border-color: rgba(0, 0, 0, 0.13);
+  background: #fafafa;
+}
+
+.regex-flag:has(input:checked) {
+  border-color: rgba(8, 145, 178, 0.2);
+  background: #ecfeff;
+}
+
+.regex-flag input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.regex-flag span {
+  display: grid;
+  width: 1rem;
+  height: 1rem;
+  place-items: center;
+  border-radius: 0.25rem;
+  background: #f1f5f9;
+  color: #64748b;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.58rem;
+  font-weight: 700;
+}
+
+.regex-flag:has(input:checked) span {
+  background: #0891b2;
+  color: #fff;
+}
+
+.regex-flag em {
+  color: #6f7480;
+  font-size: 0.6rem;
+  font-style: normal;
+  font-weight: 500;
+}
+
+.regex-clear {
+  border-radius: 0.45rem;
+  padding: 0.3rem 0.5rem;
+  color: #8e929c;
+  font-size: 0.64rem;
+  font-weight: 600;
+  transition: 150ms ease;
+}
+
+.regex-clear:hover {
+  background: #f1f1ef;
+  color: #12151c;
+}
+
+.regex-error-box {
+  margin-top: 0.75rem;
+  border: 1px solid rgba(244, 63, 94, 0.14);
+  border-radius: 0.8rem;
+  background: #fff1f2;
+  padding: 0.7rem 0.8rem;
+}
+
+.regex-text-editor {
+  position: relative;
+  height: 330px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.075);
+  border-radius: 0.95rem;
+  background: #fbfbfa;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.regex-text-editor:focus-within {
+  border-color: rgba(8, 145, 178, 0.3);
+  box-shadow: 0 0 0 4px rgba(8, 145, 178, 0.045);
+}
+
+.regex-highlight-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.regex-highlight-content {
+  min-width: max-content;
+  padding: 0.85rem 1rem;
+  color: #242832;
+  font-family: ui-monospace, SFMono-Regular, "Cascadia Code", Menlo, monospace;
+  font-size: 0.74rem;
+  line-height: 1.65rem;
+  white-space: pre;
+  transform-origin: top left;
+}
+
+.regex-test-textarea {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  overflow: auto;
+  border: 0;
+  background: transparent;
+  padding: 0.85rem 1rem;
+  color: transparent;
+  caret-color: #0891b2;
+  font-family: ui-monospace, SFMono-Regular, "Cascadia Code", Menlo, monospace;
+  font-size: 0.74rem;
+  line-height: 1.65rem;
+  outline: none;
+  tab-size: 2;
+  white-space: pre;
+  -webkit-text-fill-color: transparent;
+}
+
+.regex-test-textarea::placeholder {
+  color: #b8bbc3;
+  -webkit-text-fill-color: #b8bbc3;
+}
+
+.regex-test-textarea::selection {
+  background: rgba(8, 145, 178, 0.22);
+}
+
+.regex-highlight-match {
+  border-radius: 0.22rem;
+  background: rgba(34, 211, 238, 0.33);
+  box-shadow: 0 0 0 1px rgba(8, 145, 178, 0.12);
+}
+
+.regex-highlight-match.is-alt {
+  background: rgba(251, 191, 36, 0.34);
+  box-shadow: 0 0 0 1px rgba(217, 119, 6, 0.12);
+}
+
+.regex-zero-match {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-inline: 1px;
+  border-radius: 1px;
+  background: #0891b2;
+  vertical-align: -0.12em;
+}
+
+.regex-results-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.055);
+  padding: 0.85rem 1rem;
+}
+
+@media (min-width: 640px) {
+  .regex-results-header {
+    padding-inline: 1.25rem;
+  }
+}
+
+.regex-match-count {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  background: #ecfeff;
+  padding: 0.25rem 0.55rem;
+  color: #0e7490;
+  font-size: 0.61rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.regex-copy-button {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  gap: 0.32rem;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  border-radius: 0.52rem;
+  background: #fff;
+  padding: 0 0.65rem;
+  color: #6f7480;
+  font-size: 0.64rem;
+  font-weight: 600;
+  transition: 160ms ease;
+}
+
+.regex-copy-button:hover:not(:disabled) {
+  border-color: rgba(0, 0, 0, 0.14);
+  color: #12151c;
+}
+
+.regex-copy-button.is-copied {
+  border-color: rgba(16, 185, 129, 0.16);
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.regex-copy-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+.regex-empty-results {
+  display: flex;
+  min-height: 180px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.75rem;
+  text-align: center;
+}
+
+.regex-match-list {
+  max-height: 780px;
+  overflow-y: auto;
+  border-top: 1px solid rgba(0, 0, 0, 0.045);
+  background: rgba(248, 248, 250, 0.55);
+  padding: 0.85rem;
+}
+
+.regex-match-card {
+  min-width: 0;
+  border: 1px solid rgba(0, 0, 0, 0.055);
+  border-radius: 0.75rem;
+  background: #fff;
+  padding: 0.75rem;
+}
+
+.regex-match-card + .regex-match-card {
+  margin-top: 0.6rem;
+}
+
+.regex-match-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.regex-match-index {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #6f7480;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.62rem;
+}
+
+.regex-match-index strong {
+  color: #0891b2;
+}
+
+.regex-match-value {
+  margin-top: 0.55rem;
+  overflow-wrap: anywhere;
+  border-radius: 0.55rem;
+  background: #f1f5f9;
+  padding: 0.55rem 0.65rem;
+  color: #1e293b;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+  line-height: 1.25rem;
+  white-space: pre-wrap;
+}
+
+.regex-groups {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+}
+
+.regex-group-row {
+  display: grid;
+  grid-template-columns: 5.2rem minmax(0, 1fr);
+  gap: 0.6rem;
+  align-items: start;
+  font-size: 0.64rem;
+  line-height: 1.2rem;
+}
+
+.regex-group-name {
+  color: #0e7490;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 600;
+}
+
+.regex-group-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #64748b;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre-wrap;
+}
+
+.regex-group-value.is-empty {
+  color: #b8bbc3;
+  font-style: italic;
+}
+
+.regex-no-groups {
+  margin-top: 0.5rem;
+  color: #b8bbc3;
+  font-size: 0.61rem;
+}
+
+.regex-sidebar {
+  position: relative;
+}
+
+@media (min-width: 1280px) {
+  .regex-sidebar {
+    position: sticky;
+    top: 5.5rem;
+    max-height: calc(100vh - 7rem);
+  }
+}
+
+.regex-sidebar-header {
+  display: flex;
+  min-height: 4.6rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.055);
+  padding: 0.9rem 1rem;
+}
+
+.regex-preset-list {
+  max-height: 720px;
+  overflow-y: auto;
+  padding: 0.8rem;
+}
+
+@media (min-width: 1280px) {
+  .regex-preset-list {
+    max-height: calc(100vh - 13rem);
+  }
+}
+
+.regex-preset-category {
+  margin: 0.45rem 0.2rem 0.35rem;
+  color: #a3a6ae;
+  font-size: 0.57rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.regex-preset-button {
+  display: block;
+  width: 100%;
+  border: 1px solid rgba(0, 0, 0, 0.055);
+  border-radius: 0.72rem;
+  background: #fff;
+  padding: 0.65rem 0.7rem;
+  text-align: left;
+  transition: 160ms ease;
+}
+
+.regex-preset-button + .regex-preset-button {
+  margin-top: 0.45rem;
+}
+
+.regex-preset-button:hover {
+  border-color: rgba(8, 145, 178, 0.18);
+  background: #f0fdff;
+  transform: translateY(-1px);
+}
+
+.regex-preset-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.regex-preset-name {
+  color: #2c313d;
+  font-size: 0.7rem;
+  font-weight: 650;
+}
+
+.regex-preset-flags {
+  border-radius: 0.3rem;
+  background: #ecfeff;
+  padding: 0.1rem 0.3rem;
+  color: #0e7490;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.54rem;
+  font-weight: 700;
+}
+
+.regex-preset-pattern {
+  display: block;
+  margin-top: 0.4rem;
+  overflow: hidden;
+  color: #64748b;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.58rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.regex-preset-description {
+  margin-top: 0.3rem;
+  color: #a3a6ae;
+  font-size: 0.56rem;
+}
+
+@media (max-width: 639px) {
+  .regex-text-editor {
+    height: 280px;
+  }
+
+  .regex-flag em {
+    display: none;
+  }
+}
+

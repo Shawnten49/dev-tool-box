@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', path='/css/yaml-tool.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-[1500px] px-5 pb-20 pt-10 sm:px-7 sm:pt-14 lg:px-10">
+  <div class="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+    <div>
+      <div class="mb-3 flex items-center gap-2 text-xs font-medium text-ink-500">
+        <a class="transition-colors hover:text-ink-950" href="/">工具箱</a>
+        <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>YAML ↔ JSON 双向转换器</span>
+      </div>
+      <h1 class="text-3xl font-semibold tracking-[-0.04em] sm:text-[2.6rem]">配置文件，双向自如</h1>
+      <p class="mt-3 max-w-2xl text-sm leading-6 text-ink-500 sm:text-base">
+        在 YAML 与 JSON 之间实时验证、转换和下载，快速排查缩进与语法问题。
+      </p>
+    </div>
+    <div class="flex w-fit items-center gap-2 rounded-full border border-yellow-200/80 bg-yellow-50 px-3.5 py-2 text-xs font-medium text-yellow-700">
+      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3.5 19 6v5.4c0 4.2-2.9 7.6-7 9.1-4.1-1.5-7-4.9-7-9.1V6l7-2.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      配置文件不会离开浏览器
+    </div>
+  </div>
+
+  <section class="yaml-toolbar" aria-label="YAML 与 JSON 转换配置">
+    <div class="flex flex-wrap items-end gap-3">
+      <button id="yaml-to-json" type="button" class="yaml-convert-button is-primary">
+        YAML
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        JSON
+      </button>
+      <button id="json-to-yaml" type="button" class="yaml-convert-button">
+        JSON
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m0 0 5-5m-5 5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        YAML
+      </button>
+      <span class="mx-1 hidden h-7 w-px bg-black/[0.07] sm:block"></span>
+      <label class="yaml-control">
+        <span>JSON 缩进</span>
+        <select id="json-indent">
+          <option value="2">2 空格</option>
+          <option value="4">4 空格</option>
+          <option value="compact">压缩单行</option>
+        </select>
+      </label>
+      <label class="yaml-control">
+        <span>YAML 缩进</span>
+        <select id="yaml-indent">
+          <option value="2">2 空格</option>
+          <option value="4">4 空格</option>
+        </select>
+      </label>
+    </div>
+    <div class="mt-3 flex flex-wrap items-center gap-2 sm:mt-0">
+      <label for="yaml-example-select" class="sr-only">示例配置</label>
+      <select id="yaml-example-select" class="yaml-example-select">
+        <option value="docker">Docker Compose 示例</option>
+        <option value="github">GitHub Actions 示例</option>
+        <option value="hexo">Hexo 配置文件示例</option>
+      </select>
+      <button id="yaml-load-example" type="button" class="yaml-example-button">加载示例</button>
+    </div>
+  </section>
+
+  <div class="yaml-workspace-grid">
+    <section class="yaml-editor-card" aria-labelledby="yaml-editor-heading">
+      <div class="yaml-editor-header">
+        <div class="flex items-center gap-2.5">
+          <span class="yaml-language-badge">YAML</span>
+          <div>
+            <h2 id="yaml-editor-heading" class="text-sm font-semibold">YAML 编辑区</h2>
+            <p class="mt-0.5 text-[10px] text-ink-400">Tab 自动转换为 2 个空格</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span id="yaml-validity" class="yaml-validity is-empty">等待输入</span>
+          <button type="button" class="yaml-icon-button" data-yaml-action="copy-yaml" title="复制 YAML" aria-label="复制 YAML">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" class="yaml-icon-button" data-yaml-action="download-yaml" title="下载 YAML" aria-label="下载 YAML">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v12m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="yaml-icon-button" data-yaml-action="clear-yaml" title="清空 YAML" aria-label="清空 YAML">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3m-8 0 1 13h8l1-13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="yaml-code-editor" data-editor="yaml">
+        <div class="yaml-gutter" aria-hidden="true"><div id="yaml-line-numbers" class="yaml-line-numbers"></div></div>
+        <div class="yaml-code-area">
+          <pre class="yaml-highlight-pre" aria-hidden="true"><code id="yaml-highlight" class="language-yaml"></code></pre>
+          <textarea id="yaml-input" class="yaml-textarea" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="YAML 输入">version: "3.9"
+services:
+  web:
+    image: nginx:alpine
+    ports:
+      - "8080:80"</textarea>
+        </div>
+      </div>
+      <div class="yaml-editor-footer">
+        <span id="yaml-editor-meta">0 行 · 0 字符</span>
+        <span>UTF-8 · js-yaml 4.1</span>
+      </div>
+    </section>
+
+    <section class="yaml-editor-card" aria-labelledby="json-editor-heading">
+      <div class="yaml-editor-header">
+        <div class="flex items-center gap-2.5">
+          <span class="yaml-language-badge is-json">JSON</span>
+          <div>
+            <h2 id="json-editor-heading" class="text-sm font-semibold">JSON 编辑区</h2>
+            <p class="mt-0.5 text-[10px] text-ink-400">可直接编辑并转换回 YAML</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span id="json-validity" class="yaml-validity is-empty">等待输入</span>
+          <button type="button" class="yaml-icon-button" data-yaml-action="copy-json" title="复制 JSON" aria-label="复制 JSON">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" class="yaml-icon-button" data-yaml-action="download-json" title="下载 JSON" aria-label="下载 JSON">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v12m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="yaml-icon-button" data-yaml-action="clear-json" title="清空 JSON" aria-label="清空 JSON">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3m-8 0 1 13h8l1-13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="yaml-code-editor is-json" data-editor="json">
+        <div class="yaml-gutter" aria-hidden="true"><div id="json-line-numbers" class="yaml-line-numbers"></div></div>
+        <div class="yaml-code-area">
+          <pre class="yaml-highlight-pre" aria-hidden="true"><code id="json-highlight" class="language-json"></code></pre>
+          <textarea id="json-input" class="yaml-textarea" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="JSON 输入"></textarea>
+        </div>
+      </div>
+      <div class="yaml-editor-footer">
+        <span id="json-editor-meta">0 行 · 0 字符</span>
+        <span>RFC 8259 · UTF-8</span>
+      </div>
+    </section>
+  </div>
+
+  <div id="yaml-error-panel" class="yaml-error-panel hidden" role="alert">
+    <div class="flex min-w-0 items-start gap-3">
+      <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-rose-100 text-rose-600" aria-hidden="true">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none"><path d="M12 8v5m0 3h.01M10.3 4.9 2.8 18a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 4.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p id="yaml-error-title" class="text-xs font-semibold text-rose-900">语法错误</p>
+          <span id="yaml-error-location" class="font-mono text-[10px] font-semibold text-rose-700"></span>
+        </div>
+        <p id="yaml-error-detail" class="mt-1 text-[11px] leading-5 text-rose-800/80"></p>
+        <pre id="yaml-error-excerpt" class="yaml-error-excerpt"></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-5 flex items-start gap-3 rounded-2xl border border-black/[0.055] bg-white/45 px-4 py-3.5 text-xs leading-5 text-ink-500">
+    <svg class="mt-0.5 h-4 w-4 shrink-0 text-yellow-500" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <p>YAML 对缩进非常敏感，请统一使用空格。YAML 转换为 JSON 时，注释和锚点引用会被展开或丢失，请以转换结果为准。</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-json.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-yaml.min.js"></script>
+<script src="{{ url_for('static', path='/js/yaml-tool.js') }}"></script>
+{% endblock %}
+

@@ -1,0 +1,587 @@
+{% extends "base.html" %}
+
+{% block head %}
+<style>
+  .pin-toggle {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.72);
+    color: rgba(156, 163, 175, 0.62);
+    pointer-events: auto;
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+  }
+
+  .pin-toggle:hover {
+    border-color: rgba(251, 191, 36, 0.3);
+    background: rgba(255, 251, 235, 0.9);
+    color: #fbbf24;
+    transform: translateY(-1px) scale(1.04);
+  }
+
+  .pin-toggle:active {
+    transform: scale(0.94);
+  }
+
+  .pin-toggle:focus-visible {
+    outline: 2px solid rgba(251, 191, 36, 0.75);
+    outline-offset: 2px;
+  }
+
+  .pin-star {
+    width: 15px;
+    height: 15px;
+    fill: transparent;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    transition: fill 180ms ease, filter 180ms ease, transform 180ms ease;
+  }
+
+  .pin-toggle[aria-pressed="true"] {
+    border-color: rgba(251, 191, 36, 0.22);
+    background: #fffbeb;
+    color: #fbbf24;
+  }
+
+  .pin-toggle[aria-pressed="true"] .pin-star {
+    fill: currentColor;
+    filter: drop-shadow(0 1px 2px rgba(217, 119, 6, 0.18));
+  }
+
+  .pin-badge {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid rgba(251, 191, 36, 0.2);
+    border-radius: 9999px;
+    background: #fffbeb;
+    padding: 0.12rem 0.42rem;
+    color: #b45309;
+    font-size: 0.56rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .tool-card.is-pinned {
+    border-color: rgba(251, 191, 36, 0.42) !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 16px 38px -24px rgba(180, 83, 9, 0.4) !important;
+  }
+
+  .tool-card-link:focus-visible {
+    outline: 2px solid rgba(15, 23, 42, 0.32);
+    outline-offset: -3px;
+  }
+
+  .category-filter-scroll {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .category-filter-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .category-tab {
+    display: inline-flex;
+    min-height: 2.65rem;
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.76);
+    padding: 0.55rem 0.72rem 0.55rem 0.95rem;
+    color: #475569;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.025);
+    backdrop-filter: blur(10px);
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  }
+
+  .category-tab:hover {
+    border-color: rgba(15, 23, 42, 0.16);
+    background: #ffffff;
+    color: #0f172a;
+    transform: translateY(-1px);
+  }
+
+  .category-tab:focus-visible {
+    outline: 2px solid rgba(15, 23, 42, 0.3);
+    outline-offset: 2px;
+  }
+
+  .category-tab[aria-pressed="true"] {
+    border-color: #111827;
+    background: #111827;
+    color: #ffffff;
+    box-shadow: 0 8px 20px -12px rgba(15, 23, 42, 0.7);
+  }
+
+  .category-tab-count {
+    display: inline-grid;
+    min-width: 1.45rem;
+    height: 1.45rem;
+    place-items: center;
+    border-radius: 9999px;
+    background: rgba(15, 23, 42, 0.065);
+    padding: 0 0.35rem;
+    color: #64748b;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.63rem;
+    font-weight: 700;
+    transition: color 180ms ease, background-color 180ms ease;
+  }
+
+  .category-tab[aria-pressed="true"] .category-tab-count {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+  }
+
+  .card-category-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 1px solid rgba(37, 99, 235, 0.11);
+    border-radius: 9999px;
+    background: rgba(239, 246, 255, 0.78);
+    padding: 0.24rem 0.58rem;
+    color: #1d4ed8;
+    font-size: 0.67rem;
+    font-weight: 600;
+  }
+
+  .card-category-badge::before {
+    width: 0.3rem;
+    height: 0.3rem;
+    border-radius: 9999px;
+    background: currentColor;
+    content: "";
+    opacity: 0.72;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-7xl px-5 pb-14 pt-16 sm:px-7 sm:pt-24 lg:px-10 lg:pt-28">
+  <div class="mx-auto max-w-3xl text-center">
+    <div class="reveal mb-6 inline-flex items-center gap-2 rounded-full border border-black/[0.07] bg-white/75 px-3.5 py-1.5 text-xs font-medium text-ink-700 shadow-sm backdrop-blur">
+      <span class="relative flex h-2 w-2">
+        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60"></span>
+        <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+      </span>
+      已有 {{ tool_count }} 个工具，即开即用
+    </div>
+    <p class="reveal reveal-delay-2 mx-auto mt-6 max-w-xl text-pretty text-base leading-7 text-ink-500 sm:text-lg">
+      快速、简洁、隐私优先的在线工具箱。无需登录，数据不上传，让每一次处理都轻巧而安心。
+    </p>
+  </div>
+
+  <div class="reveal reveal-delay-3 mx-auto mt-10 max-w-xl sm:mt-12">
+    <label for="tool-search" class="sr-only">搜索工具</label>
+    <div class="group relative">
+      <svg class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-300 transition-colors group-focus-within:text-ink-700" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
+        <path d="m20 20-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <input id="tool-search" type="search" autocomplete="off" placeholder="搜索工具，例如：时间戳、图片裁剪"
+        class="h-14 w-full rounded-2xl border border-black/[0.08] bg-white/90 pl-12 pr-16 text-[15px] text-ink-900 shadow-card outline-none backdrop-blur transition duration-300 placeholder:text-ink-300 hover:border-black/[0.12] focus:border-black/20 focus:bg-white focus:ring-4 focus:ring-black/[0.035]">
+      <kbd class="pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 rounded-md border border-black/[0.08] bg-ink-50 px-2 py-1 font-mono text-[10px] font-medium text-ink-500 sm:block">/</kbd>
+    </div>
+  </div>
+
+  <nav class="mx-auto mt-7 max-w-5xl" aria-label="工具分类筛选">
+    <div class="category-filter-scroll -mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
+      {% for category in categories %}
+      <button
+        type="button"
+        class="category-tab"
+        data-category-filter="{{ category.name }}"
+        aria-pressed="{{ 'true' if loop.first else 'false' }}"
+        aria-controls="tool-grid"
+        aria-label="{{ category.name }}，{{ category.count }} 个工具"
+      >
+        <span>{{ category.name }}</span>
+        <span class="category-tab-count">{{ category.count }}</span>
+      </button>
+      {% endfor %}
+    </div>
+  </nav>
+
+  <div class="mt-16 sm:mt-20">
+    <div class="mb-5 flex items-end justify-between">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-ink-500">Tool collection</p>
+        <h2 id="tool-section-title" class="mt-1.5 text-xl font-semibold tracking-[-0.025em]">全部工具</h2>
+      </div>
+      <p id="tool-count" class="text-xs text-ink-500">{{ tool_count }} 个工具</p>
+    </div>
+
+    <div id="tool-grid" class="grid gap-4 sm:grid-cols-2 lg:gap-5">
+      {% for tool in tools %}
+      <article data-tool-card data-tool-url="{{ tool.href }}" data-tool-category="{{ tool.category }}" data-default-index="{{ loop.index0 }}" data-search="{{ tool.name }} {{ tool.description }} {{ tool.tags|join(' ') }}"
+        class="tool-card group relative overflow-hidden rounded-[24px] border border-black/[0.065] bg-white/80 p-6 shadow-card backdrop-blur-sm outline-none transition-all duration-300 hover:-translate-y-1 hover:border-black/[0.11] hover:bg-white hover:shadow-soft focus-visible:ring-2 focus-visible:ring-ink-950/20 sm:p-7">
+        <a href="{{ tool.href }}" class="tool-card-link absolute inset-0 z-0 rounded-[24px]" aria-label="打开{{ tool.name }}"></a>
+        <div class="card-glow card-glow-{{ tool.accent }}"></div>
+        <div class="pointer-events-none relative z-10 flex items-center justify-between gap-4">
+          <div class="flex min-w-0 items-center gap-3">
+            <span class="tool-icon shrink-0 icon-{{ tool.accent }}">
+              {% if tool.icon == 'clock' %}
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/>
+                <path d="M12 7.5V12l3.2 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              {% elif tool.icon == 'image' %}
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3.5" y="4.5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.7"/>
+                <circle cx="9" cy="9.5" r="1.5" stroke="currentColor" stroke-width="1.7"/>
+                <path d="m5.8 17 4.1-4.1 2.7 2.5 2.3-2.2 3.5 3.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              {% elif tool.icon == 'braces' %}
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M8.5 5.5H7A2.5 2.5 0 0 0 4.5 8v2A2.5 2.5 0 0 1 2 12.5 2.5 2.5 0 0 1 4.5 15v2A2.5 2.5 0 0 0 7 19.5h1.5M15.5 5.5H17A2.5 2.5 0 0 1 19.5 8v2a2.5 2.5 0 0 0 2.5 2.5 2.5 2.5 0 0 0-2.5 2.5v2a2.5 2.5 0 0 1-2.5 2.5h-1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+              {% elif tool.icon == 'shield' %}
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3.5 19 6v5.4c0 4.2-2.9 7.6-7 9.1-4.1-1.5-7-4.9-7-9.1V6l7-2.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              {% elif tool.icon == 'key' %}
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="8" cy="12" r="3.5" stroke="currentColor" stroke-width="1.7"/>
+                <path d="M11.5 12H21m-3.5 0v3M14 12v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+              {% elif tool.icon == 'diff' %}
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M7 7h10M7 12h6M7 17h10M3.5 4.5v15M20.5 4.5v15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                <path d="M18 11.5v3M16.5 13h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              {% elif tool.icon == 'regex' %}
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.7"/>
+                <path d="m15.5 15.5 4.5 4.5M8.2 9h4.6M10.5 6.7v4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+              {% elif tool.icon == 'database' %}
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <ellipse cx="12" cy="5.5" rx="7" ry="3" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M5 5.5v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6M5 11.5v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6" stroke="currentColor" stroke-width="1.6"/>
+              </svg>
+              {% elif tool.icon == 'cron' %}
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3.5" y="4.5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.7"/>
+                <path d="M8 3v3M16 3v3M3.5 9h17M12 12v3l2 1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              {% elif tool.icon == 'network' %}
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.7"/>
+                <circle cx="5" cy="6" r="2" stroke="currentColor" stroke-width="1.7"/>
+                <circle cx="19" cy="6" r="2" stroke="currentColor" stroke-width="1.7"/>
+                <circle cx="5" cy="18" r="2" stroke="currentColor" stroke-width="1.7"/>
+                <circle cx="19" cy="18" r="2" stroke="currentColor" stroke-width="1.7"/>
+                <path d="m6.6 7.2 3.4 3M17.4 7.2l-3.4 3M6.6 16.8l3.4-3M17.4 16.8l-3.4-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+              {% elif tool.icon == 'palette' %}
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3.5a8.5 8.5 0 1 0 0 17h1.25a1.75 1.75 0 0 0 0-3.5h-.75a1.5 1.5 0 0 1 0-3H15a5.5 5.5 0 0 0 5.5-5.5c0-2.9-3.8-5-8.5-5Z" stroke="currentColor" stroke-width="1.6"/>
+                <circle cx="7.5" cy="10" r="1" fill="currentColor"/><circle cx="10" cy="6.8" r="1" fill="currentColor"/><circle cx="14" cy="6.8" r="1" fill="currentColor"/>
+              </svg>
+              {% elif tool.icon == 'qrcode' %}
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3.5" y="3.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/>
+                <rect x="14.5" y="3.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/>
+                <rect x="3.5" y="14.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/>
+                <path d="M15 15h2v2h-2zM19 15h1.5v5H16v-2h-2v2h-1.5v-3H15v-2h2z" fill="currentColor"/>
+              </svg>
+              {% elif tool.icon == 'yaml' %}
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M8 4H6a2 2 0 0 0-2 2v3a2 2 0 0 1-2 2 2 2 0 0 1 2 2v3a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2 2 2 0 0 0-2 2v3a2 2 0 0 1-2 2h-2M9 7h6M9 12h4M9 17h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              {% elif tool.icon == 'hash' %}
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M9 4 7 20M17 4l-2 16M4 9h16M3 15h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+              {% elif tool.icon == 'lines' %}
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 6h16M4 12h10M4 18h13M18 10.5l3 1.5-3 1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              {% endif %}
+            </span>
+            <h3 class="whitespace-nowrap text-lg font-semibold tracking-[-0.02em]">{{ tool.name }}</h3>
+            <span data-pin-badge class="pin-badge hidden">置顶</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-pin-toggle class="pin-toggle" aria-label="置顶{{ tool.name }}" aria-pressed="false" title="置顶到首页最前">
+              <svg class="pin-star" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m12 3.3 2.66 5.39 5.95.86-4.3 4.2 1.02 5.92L12 16.87l-5.33 2.8 1.02-5.92-4.3-4.2 5.95-.86L12 3.3Z" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <span class="hidden h-9 w-9 place-items-center rounded-full border border-black/[0.07] bg-white text-ink-500 transition-all duration-300 group-hover:border-ink-950 group-hover:bg-ink-950 group-hover:text-white sm:grid">
+            <svg class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            </span>
+          </div>
+        </div>
+        <div class="relative mt-5">
+          <p class="mt-2 max-w-md text-sm leading-6 text-ink-500">{{ tool.description }}</p>
+          <div class="mt-5 flex flex-wrap items-center gap-2">
+            <span class="card-category-badge" aria-label="分类：{{ tool.category }}">{{ tool.category }}</span>
+            {% for tag in tool.tags %}
+            <span class="rounded-full border border-black/[0.06] bg-ink-50/80 px-2.5 py-1 text-[11px] font-medium text-ink-500">{{ tag }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <div id="empty-state" class="hidden rounded-[24px] border border-dashed border-black/10 bg-white/50 px-6 py-16 text-center">
+      <span class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-ink-100 text-ink-500">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
+          <path d="m20 20-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <p id="empty-title" class="mt-4 text-sm font-semibold">未找到匹配工具</p>
+      <p id="empty-description" class="mt-1 text-xs text-ink-500">请尝试更换关键词或选择其他分类</p>
+      <button id="empty-reset" type="button" class="mt-5 rounded-full border border-black/[0.08] bg-white px-4 py-2 text-xs font-semibold text-ink-700 shadow-sm transition hover:border-black/[0.14] hover:text-ink-950">
+        重置搜索与分类
+      </button>
+    </div>
+
+    <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:gap-5">
+      <div class="reveal flex items-center gap-4 rounded-[22px] border border-dashed border-black/10 bg-white/35 px-6 py-5">
+        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-ink-500 shadow-sm">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div>
+          <p class="text-sm font-medium">更多工具，持续加入</p>
+          <p class="mt-0.5 text-xs text-ink-500">模块化结构，让扩展保持简单。</p>
+        </div>
+      </div>
+      <div class="reveal flex items-center gap-4 rounded-[22px] border border-black/[0.06] bg-gradient-to-br from-emerald-50/80 to-white/40 px-6 py-5">
+        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-emerald-600 shadow-sm">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3.5 19 6v5.4c0 4.2-2.9 7.6-7 9.1-4.1-1.5-7-4.9-7-9.1V6l7-2.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div>
+          <p class="text-sm font-medium">数据只留在你的设备</p>
+          <p class="mt-0.5 text-xs text-ink-500">无需上传，处理即用即走。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const STORAGE_KEY = 'devtoolbox_pinned_tools';
+  const searchInput = document.getElementById('tool-search');
+  const categoryTabs = [...document.querySelectorAll('[data-category-filter]')];
+  const cards = [...document.querySelectorAll('[data-tool-card]')];
+  const toolGrid = document.getElementById('tool-grid');
+  const emptyState = document.getElementById('empty-state');
+  const emptyTitle = document.getElementById('empty-title');
+  const emptyDescription = document.getElementById('empty-description');
+  const emptyReset = document.getElementById('empty-reset');
+  const countLabel = document.getElementById('tool-count');
+  const sectionTitle = document.getElementById('tool-section-title');
+  const totalTools = cards.length;
+  const defaultOrder = cards.map((card) => card.dataset.toolUrl);
+  const validToolUrls = new Set(defaultOrder);
+  let pinnedTools = readPinnedTools();
+  let activeCategory = '全部';
+
+  function writePinnedTools() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(pinnedTools));
+    } catch (error) {
+      console.warn('Unable to persist pinned tools:', error);
+    }
+  }
+
+  function readPinnedTools() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) {
+        localStorage.setItem(STORAGE_KEY, '[]');
+        return [];
+      }
+
+      const seen = new Set();
+      const cleaned = [];
+      parsed.forEach((url) => {
+        if (typeof url === 'string' && validToolUrls.has(url) && !seen.has(url)) {
+          seen.add(url);
+          cleaned.push(url);
+        }
+      });
+
+      if (JSON.stringify(cleaned) !== JSON.stringify(parsed)) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
+      }
+      return cleaned;
+    } catch (error) {
+      console.warn('Unable to read pinned tools:', error);
+      return [];
+    }
+  }
+
+  function updatePinVisuals() {
+    const pinnedSet = new Set(pinnedTools);
+    cards.forEach((card) => {
+      const isPinned = pinnedSet.has(card.dataset.toolUrl);
+      const button = card.querySelector('[data-pin-toggle]');
+      const badge = card.querySelector('[data-pin-badge]');
+      card.classList.toggle('is-pinned', isPinned);
+      badge.classList.toggle('hidden', !isPinned);
+      button.setAttribute('aria-pressed', String(isPinned));
+      button.setAttribute('aria-label', `${isPinned ? '取消置顶' : '置顶'}${card.querySelector('h3').textContent.trim()}`);
+      button.title = isPinned ? '取消置顶' : '置顶到首页最前';
+    });
+  }
+
+  function sortCards() {
+    const pinnedRank = new Map(pinnedTools.map((url, index) => [url, index]));
+    const sorted = [...cards].sort((first, second) => {
+      const firstPinned = pinnedRank.has(first.dataset.toolUrl);
+      const secondPinned = pinnedRank.has(second.dataset.toolUrl);
+      if (firstPinned && secondPinned) {
+        return pinnedRank.get(first.dataset.toolUrl) - pinnedRank.get(second.dataset.toolUrl);
+      }
+      if (firstPinned !== secondPinned) return firstPinned ? -1 : 1;
+      return Number(first.dataset.defaultIndex) - Number(second.dataset.defaultIndex);
+    });
+    sorted.forEach((card) => toolGrid.appendChild(card));
+  }
+
+  function updateCategoryTabs() {
+    categoryTabs.forEach((tab) => {
+      tab.setAttribute(
+        'aria-pressed',
+        String(tab.dataset.categoryFilter === activeCategory)
+      );
+    });
+  }
+
+  function setActiveCategory(category) {
+    const isKnownCategory = categoryTabs.some(
+      (tab) => tab.dataset.categoryFilter === category
+    );
+    activeCategory = isKnownCategory ? category : '全部';
+    updateCategoryTabs();
+    filterTools();
+  }
+
+  function togglePinned(card) {
+    const url = card.dataset.toolUrl;
+    const index = pinnedTools.indexOf(url);
+    const pinning = index === -1;
+    if (pinning) {
+      pinnedTools.push(url);
+    } else {
+      pinnedTools.splice(index, 1);
+    }
+    writePinnedTools();
+    updatePinVisuals();
+    sortCards();
+    filterTools();
+    window.DevToolBox.showToast(pinning ? '已置顶到首页最前' : '已取消置顶');
+  }
+
+  cards.forEach((card) => {
+    card.querySelector('[data-pin-toggle]').addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      togglePinned(card);
+    });
+  });
+
+  function filterTools() {
+    const query = searchInput.value.trim().toLocaleLowerCase('zh-CN');
+    let visible = 0;
+    cards.forEach((card) => {
+      const categoryMatches =
+        activeCategory === '全部' ||
+        card.dataset.toolCategory === activeCategory;
+      const queryMatches =
+        !query ||
+        card.dataset.search.toLocaleLowerCase('zh-CN').includes(query);
+      const matches = categoryMatches && queryMatches;
+      card.classList.toggle('hidden', !matches);
+      if (matches) visible += 1;
+    });
+
+    emptyState.classList.toggle('hidden', visible !== 0);
+    sectionTitle.textContent =
+      activeCategory === '全部' ? '全部工具' : activeCategory;
+    countLabel.textContent =
+      query || activeCategory !== '全部'
+        ? `显示 ${visible} / ${totalTools} 个工具`
+        : `${totalTools} 个工具`;
+
+    if (visible === 0) {
+      emptyTitle.textContent = '未找到匹配工具';
+      emptyDescription.textContent =
+        query && activeCategory !== '全部'
+          ? `“${activeCategory}”分类中没有包含“${searchInput.value.trim()}”的工具`
+          : query
+            ? `没有标题、描述或标签包含“${searchInput.value.trim()}”的工具`
+            : '当前分类下暂无可用工具';
+    }
+  }
+
+  categoryTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      setActiveCategory(tab.dataset.categoryFilter);
+    });
+  });
+
+  searchInput.addEventListener('input', filterTools);
+  emptyReset.addEventListener('click', () => {
+    searchInput.value = '';
+    setActiveCategory('全部');
+    searchInput.focus();
+  });
+  document.addEventListener('keydown', (event) => {
+    const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
+    if (event.key === '/' && !isTyping) {
+      event.preventDefault();
+      searchInput.focus();
+    }
+    if (event.key === 'Escape' && document.activeElement === searchInput) {
+      searchInput.value = '';
+      filterTools();
+      searchInput.blur();
+    }
+  });
+
+  window.addEventListener('storage', (event) => {
+    if (event.key !== STORAGE_KEY) return;
+    pinnedTools = readPinnedTools();
+    updatePinVisuals();
+    sortCards();
+    filterTools();
+  });
+
+  updatePinVisuals();
+  sortCards();
+  updateCategoryTabs();
+  filterTools();
+</script>
+{% endblock %}
+

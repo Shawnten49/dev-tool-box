@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css">
+<link rel="stylesheet" href="{{ url_for('static', path='/css/json-tool.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-[1500px] px-5 pb-20 pt-10 sm:px-7 sm:pt-14 lg:px-10">
+  <div class="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+    <div>
+      <div class="mb-3 flex items-center gap-2 text-xs font-medium text-ink-500">
+        <a class="transition-colors hover:text-ink-950" href="/">工具箱</a>
+        <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>JSON 格式化与校验</span>
+      </div>
+      <h1 class="text-3xl font-semibold tracking-[-0.04em] sm:text-[2.6rem]">让 JSON 结构一目了然</h1>
+      <p class="mt-3 max-w-2xl text-sm leading-6 text-ink-500 sm:text-base">
+        实时校验、格式化、压缩与节点折叠，让复杂数据更易读。
+      </p>
+    </div>
+    <div class="flex w-fit items-center gap-2 rounded-full border border-sky-200/80 bg-sky-50 px-3.5 py-2 text-xs font-medium text-sky-700">
+      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3.5 19 6v5.4c0 4.2-2.9 7.6-7 9.1-4.1-1.5-7-4.9-7-9.1V6l7-2.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      JSON 不会离开你的浏览器
+    </div>
+  </div>
+
+  <div class="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <section class="json-card" aria-labelledby="json-input-heading">
+      <div class="json-card-header">
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="json-step-icon" aria-hidden="true">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none">
+              <path d="M8.5 5.5H7A2.5 2.5 0 0 0 4.5 8v2A2.5 2.5 0 0 1 2 12.5 2.5 2.5 0 0 1 4.5 15v2A2.5 2.5 0 0 0 7 19.5h1.5M15.5 5.5H17A2.5 2.5 0 0 1 19.5 8v2a2.5 2.5 0 0 0 2.5 2.5 2.5 2.5 0 0 0-2.5 2.5v2a2.5 2.5 0 0 1-2.5 2.5h-1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <h2 id="json-input-heading" class="text-sm font-semibold tracking-[-0.01em]">原始 JSON</h2>
+            <p class="mt-1 text-[11px] text-ink-500">输入或粘贴内容，自动实时校验</p>
+          </div>
+        </div>
+        <div id="json-validation-status" class="json-status is-empty" role="status" aria-live="polite">
+          <span class="json-status-dot" aria-hidden="true"></span>
+          <span id="json-validation-label">等待输入</span>
+        </div>
+      </div>
+
+      <div class="json-toolbar">
+        <div class="json-indent-control">
+          <label for="json-indent">缩进</label>
+          <select id="json-indent" aria-label="格式化缩进空格数">
+            <option value="2">2 空格</option>
+            <option value="4">4 空格</option>
+          </select>
+        </div>
+        <span class="json-toolbar-divider" aria-hidden="true"></span>
+        <button id="format-json" type="button" class="json-action json-action-primary">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7h16M4 12h10M4 17h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          格式化
+        </button>
+        <button id="minify-json" type="button" class="json-action">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M8 7h8M8 12h5M8 17h8M4 4v16M20 4v16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          压缩
+        </button>
+        <button id="escape-json" type="button" class="json-action">转义</button>
+        <button id="unescape-json" type="button" class="json-action">去转义</button>
+        <button id="load-json-example" type="button" class="json-action">加载示例</button>
+        <button id="clear-json" type="button" class="json-action json-action-muted">清空</button>
+      </div>
+
+      <div id="json-editor-shell" class="json-editor-shell">
+        <div id="json-gutter" class="json-gutter" aria-hidden="true">
+          <div id="json-line-numbers" class="json-line-numbers"></div>
+        </div>
+        <textarea
+          id="json-input"
+          class="json-input"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+          autocorrect="off"
+          wrap="off"
+          aria-label="原始 JSON 输入"
+          aria-describedby="json-error-message"
+          placeholder='在这里粘贴 JSON，例如：&#10;{&#10;  "name": "DevToolBox",&#10;  "enabled": true&#10;}'
+        ></textarea>
+      </div>
+
+      <div id="json-error-message" class="json-error-box hidden" role="alert">
+        <div class="flex min-w-0 items-start gap-3">
+          <span class="json-error-icon" aria-hidden="true">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none">
+              <path d="M12 8v5m0 3h.01M10.3 4.9 2.8 18a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 4.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p id="json-error-title" class="text-xs font-semibold text-rose-800">JSON 语法错误</p>
+              <button id="jump-to-error" type="button" class="json-error-jump">定位错误</button>
+            </div>
+            <p id="json-error-location" class="json-error-location"></p>
+            <p id="json-error-detail" class="json-error-detail"></p>
+            <pre id="json-error-excerpt" class="json-error-excerpt" aria-hidden="true"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="json-editor-footer">
+        <span>支持 Tab 缩进 · Ctrl/Cmd + Enter 格式化</span>
+        <span id="json-input-meta">1 行 · 0 字符</span>
+      </div>
+    </section>
+
+    <section class="json-card json-output-card" aria-labelledby="json-output-heading">
+      <div class="json-card-header">
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="json-step-icon json-step-icon-dark" aria-hidden="true">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none">
+              <path d="M8 7h8M8 12h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <rect x="3.5" y="3.5" width="17" height="17" rx="3" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <h2 id="json-output-heading" class="text-sm font-semibold tracking-[-0.01em]">格式化结果</h2>
+            <p id="json-root-type" class="mt-1 text-[11px] text-ink-500">尚未解析</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="copy-json-result" type="button" class="json-icon-action" title="复制结果" aria-label="复制 JSON 结果" disabled>
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="8" y="8" width="11" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button id="download-json-result" type="button" class="json-icon-action" title="下载 JSON 文件" aria-label="下载 JSON 文件" disabled>
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 4v12m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="json-view-toolbar">
+        <div class="json-view-tabs" role="tablist" aria-label="结果视图">
+          <button id="tree-view-tab" type="button" class="json-view-tab is-active" role="tab" aria-selected="true" aria-controls="json-tree-view">树形</button>
+          <button id="code-view-tab" type="button" class="json-view-tab" role="tab" aria-selected="false" aria-controls="json-code-view">代码</button>
+        </div>
+        <span class="json-fold-hint">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          点击箭头折叠节点
+        </span>
+      </div>
+
+      <div class="json-output-shell">
+        <div id="json-tree-view" class="json-output-view" role="tabpanel" aria-labelledby="tree-view-tab">
+          <div id="json-tree" class="json-tree"></div>
+        </div>
+        <div id="json-code-view" class="json-output-view hidden" role="tabpanel" aria-labelledby="code-view-tab">
+          <pre class="json-code-pre"><code id="json-code" class="language-json"></code></pre>
+        </div>
+        <div id="json-empty-output" class="json-empty-output">
+          <span class="json-empty-icon" aria-hidden="true">
+            <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none">
+              <path d="M8.5 5.5H7A2.5 2.5 0 0 0 4.5 8v2A2.5 2.5 0 0 1 2 12.5 2.5 2.5 0 0 1 4.5 15v2A2.5 2.5 0 0 0 7 19.5h1.5M15.5 5.5H17A2.5 2.5 0 0 1 19.5 8v2a2.5 2.5 0 0 0 2.5 2.5 2.5 2.5 0 0 0-2.5 2.5v2a2.5 2.5 0 0 1-2.5 2.5h-1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <p class="mt-4 text-sm font-medium text-white/65">解析结果将在这里出现</p>
+          <p class="mt-1.5 text-xs text-white/30">输入有效 JSON 后即可查看、折叠与下载</p>
+        </div>
+      </div>
+
+      <div class="json-output-footer">
+        <span id="json-result-meta">0 个节点</span>
+        <span id="json-result-size">0 字符</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="mt-5 flex items-start gap-3 rounded-2xl border border-black/[0.055] bg-white/45 px-4 py-3.5 text-xs leading-5 text-ink-500">
+    <svg class="mt-0.5 h-4 w-4 shrink-0 text-sky-400" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <p>严格遵循 JSON 标准：键名必须使用双引号，且不支持注释和末尾多余逗号。所有解析与转换均在当前浏览器中完成。</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-json.min.js"></script>
+<script src="{{ url_for('static', path='/js/json-tool.js') }}"></script>
+{% endblock %}
+

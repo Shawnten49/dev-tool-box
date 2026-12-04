@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css">
+<link rel="stylesheet" href="{{ url_for('static', path='/css/sql-tool.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-[1500px] px-5 pb-20 pt-10 sm:px-7 sm:pt-14 lg:px-10">
+  <div class="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+    <div>
+      <div class="mb-3 flex items-center gap-2 text-xs font-medium text-ink-500">
+        <a class="transition-colors hover:text-ink-950" href="/">工具箱</a>
+        <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>SQL 格式化与压缩</span>
+      </div>
+      <h1 class="text-3xl font-semibold tracking-[-0.04em] sm:text-[2.6rem]">让每一条 SQL 都清晰有序</h1>
+      <p class="mt-3 max-w-2xl text-sm leading-6 text-ink-500 sm:text-base">
+        支持常用 SQL 方言、关键字大小写与缩进配置，一键美化或压缩查询。
+      </p>
+    </div>
+    <div class="flex w-fit items-center gap-2 rounded-full border border-blue-200/80 bg-blue-50 px-3.5 py-2 text-xs font-medium text-blue-700">
+      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3.5 19 6v5.4c0 4.2-2.9 7.6-7 9.1-4.1-1.5-7-4.9-7-9.1V6l7-2.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      SQL 仅在本地处理
+    </div>
+  </div>
+
+  <section class="sql-config-card mb-5" aria-label="SQL 格式化配置">
+    <div class="flex flex-wrap items-end gap-3 p-4 sm:p-5">
+      <label class="sql-control">
+        <span>SQL 方言</span>
+        <select id="sql-dialect">
+          <option value="sql">Standard SQL</option>
+          <option value="mysql">MySQL</option>
+          <option value="postgresql">PostgreSQL</option>
+          <option value="sqlite">SQLite</option>
+          <option value="transactsql">Transact-SQL (SQL Server)</option>
+        </select>
+      </label>
+      <label class="sql-control">
+        <span>关键字大小写</span>
+        <select id="sql-keyword-case">
+          <option value="upper">全大写</option>
+          <option value="lower">全小写</option>
+          <option value="preserve">保持原样</option>
+        </select>
+      </label>
+      <label class="sql-control">
+        <span>缩进风格</span>
+        <select id="sql-indent">
+          <option value="2">2 空格</option>
+          <option value="4">4 空格</option>
+        </select>
+      </label>
+
+      <div class="mt-3 flex flex-1 flex-wrap items-center gap-2 sm:mt-0">
+        <button id="sql-format" type="button" class="sql-action sql-action-primary">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7h16M4 12h10M4 17h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          格式化美化
+        </button>
+        <button id="sql-minify" type="button" class="sql-action">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M8 7h8M8 12h5M8 17h8M4 4v16M20 4v16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          压缩为单行
+        </button>
+        <button id="sql-load-example" type="button" class="sql-action">加载复杂示例</button>
+        <button id="sql-clear" type="button" class="sql-action sql-action-muted">清空</button>
+      </div>
+    </div>
+    <div class="sql-config-note">
+      <span>SQL Formatter 15.10.0 · Prism.js SQL 高亮</span>
+      <span>单行压缩会移除注释并保留字符串内容</span>
+    </div>
+  </section>
+
+  <div class="sql-workspace-grid">
+    <section class="sql-panel" aria-labelledby="sql-input-heading">
+      <div class="sql-panel-header">
+        <div class="flex items-center gap-2.5">
+          <span class="sql-panel-badge">Input</span>
+          <div>
+            <h2 id="sql-input-heading" class="text-sm font-semibold">原始 SQL</h2>
+            <p class="mt-0.5 text-[10px] text-ink-400">支持从日志中直接粘贴长查询</p>
+          </div>
+        </div>
+        <span id="sql-input-meta" class="sql-meta">1 行 · 0 字符</span>
+      </div>
+      <div class="sql-editor-shell">
+        <div id="sql-gutter" class="sql-gutter" aria-hidden="true">
+          <div id="sql-line-numbers" class="sql-line-numbers"></div>
+        </div>
+        <textarea id="sql-input" class="sql-input" spellcheck="false" autocomplete="off" aria-label="原始 SQL 输入" placeholder="粘贴需要格式化的 SQL 查询…"></textarea>
+      </div>
+      <div class="sql-panel-footer">
+        <span>Tab 插入缩进 · Ctrl/Cmd + Enter 格式化</span>
+        <button id="sql-paste" type="button" class="sql-text-button">从剪贴板粘贴</button>
+      </div>
+    </section>
+
+    <section class="sql-panel sql-output-panel" aria-labelledby="sql-output-heading">
+      <div class="sql-panel-header">
+        <div class="flex items-center gap-2.5">
+          <span class="sql-panel-badge is-output">Output</span>
+          <div>
+            <h2 id="sql-output-heading" class="text-sm font-semibold">格式化结果</h2>
+            <p id="sql-output-state" class="mt-0.5 text-[10px] text-ink-400">等待格式化</p>
+          </div>
+        </div>
+        <button id="sql-copy" type="button" class="sql-copy-button" disabled>
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="8" y="8" width="11" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          复制结果
+        </button>
+      </div>
+      <div class="sql-output-shell">
+        <pre class="sql-code-pre"><code id="sql-output" class="language-sql"></code></pre>
+        <div id="sql-empty-output" class="sql-empty-output">
+          <span class="grid h-14 w-14 place-items-center rounded-[18px] border border-white/[0.07] bg-white/[0.035] text-white/25" aria-hidden="true">
+            <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none">
+              <ellipse cx="12" cy="5.5" rx="7" ry="3" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M5 5.5v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6M5 11.5v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
+          </span>
+          <p class="mt-4 text-sm font-medium text-white/55">格式化后的 SQL 将在这里显示</p>
+          <p class="mt-1.5 text-xs text-white/25">支持语法高亮、复制与单行压缩</p>
+        </div>
+      </div>
+      <div id="sql-error" class="sql-error hidden" role="alert"></div>
+      <div class="sql-panel-footer">
+        <span id="sql-output-meta">输出 0 字符</span>
+        <span id="sql-format-mode">尚未处理</span>
+      </div>
+    </section>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/sql-formatter@15.10.0/dist/sql-formatter.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-sql.min.js"></script>
+<script src="{{ url_for('static', path='/js/sql-tool.js') }}"></script>
+{% endblock %}
+

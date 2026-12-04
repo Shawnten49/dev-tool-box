@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', path='/css/diff-tool.css') }}?v=20261128-diff-contrast">
+{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-[1500px] px-5 pb-20 pt-10 sm:px-7 sm:pt-14 lg:px-10">
+  <div class="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+    <div>
+      <div class="mb-3 flex items-center gap-2 text-xs font-medium text-ink-500">
+        <a class="transition-colors hover:text-ink-950" href="/">工具箱</a>
+        <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>文本与代码差异对比</span>
+      </div>
+      <h1 class="text-3xl font-semibold tracking-[-0.04em] sm:text-[2.6rem]">每一处变化，都清晰可见</h1>
+      <p class="mt-3 max-w-2xl text-sm leading-6 text-ink-500 sm:text-base">
+        实时比较文本或代码，定位行级与字符级修改，快速完成审阅。
+      </p>
+    </div>
+    <div class="flex w-fit items-center gap-2 rounded-full border border-rose-200/80 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-700">
+      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3.5 19 6v5.4c0 4.2-2.9 7.6-7 9.1-4.1-1.5-7-4.9-7-9.1V6l7-2.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      对比内容仅在本地处理
+    </div>
+  </div>
+
+  <section class="diff-card mb-5" aria-label="差异对比工具栏">
+    <div class="flex flex-wrap items-center gap-2.5 px-4 py-3 sm:px-5">
+      <button id="diff-swap" type="button" class="diff-action diff-action-primary">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M7 7h12m0 0-4-4m4 4-4 4M17 17H5m0 0 4-4m-4 4 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        交换左右内容
+      </button>
+      <label class="diff-checkbox">
+        <input id="diff-ignore" type="checkbox" checked>
+        <span>忽略首尾空格 / 空行</span>
+      </label>
+      <button id="diff-load-example" type="button" class="diff-action">加载示例对比</button>
+      <button id="diff-clear" type="button" class="diff-action diff-action-muted">清空全部</button>
+      <span class="ml-auto flex items-center gap-1.5 text-[10px] font-medium text-ink-400">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+        输入变化时自动对比
+      </span>
+    </div>
+  </section>
+
+  <div class="diff-input-grid">
+    <section class="diff-input-card" aria-labelledby="old-text-heading">
+      <div class="diff-input-header">
+        <div class="flex items-center gap-2.5">
+          <span class="diff-input-badge">Old / Base</span>
+          <div>
+            <h2 id="old-text-heading" class="text-sm font-semibold">原始文本</h2>
+            <p class="mt-0.5 text-[10px] text-ink-400">修改前的内容</p>
+          </div>
+        </div>
+        <span id="old-line-count" class="diff-line-count">1 行</span>
+      </div>
+      <div class="diff-editor-shell">
+        <div id="old-gutter" class="diff-gutter" aria-hidden="true">
+          <div id="old-line-numbers" class="diff-line-numbers"></div>
+        </div>
+        <textarea id="old-text" class="diff-textarea" spellcheck="false" aria-label="原始文本" placeholder="在这里输入或粘贴原始文本…"></textarea>
+      </div>
+    </section>
+
+    <section class="diff-input-card" aria-labelledby="new-text-heading">
+      <div class="diff-input-header">
+        <div class="flex items-center gap-2.5">
+          <span class="diff-input-badge is-new">New / Modified</span>
+          <div>
+            <h2 id="new-text-heading" class="text-sm font-semibold">新文本</h2>
+            <p class="mt-0.5 text-[10px] text-ink-400">修改后的内容</p>
+          </div>
+        </div>
+        <span id="new-line-count" class="diff-line-count">1 行</span>
+      </div>
+      <div class="diff-editor-shell">
+        <div id="new-gutter" class="diff-gutter" aria-hidden="true">
+          <div id="new-line-numbers" class="diff-line-numbers"></div>
+        </div>
+        <textarea id="new-text" class="diff-textarea" spellcheck="false" aria-label="新文本" placeholder="在这里输入或粘贴修改后的文本…"></textarea>
+      </div>
+    </section>
+  </div>
+
+  <section class="diff-results-section" aria-labelledby="diff-results-heading">
+    <div class="diff-results-toolbar">
+      <div>
+        <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-400">Comparison</p>
+        <h2 id="diff-results-heading" class="mt-1 text-lg font-semibold tracking-[-0.025em]">差异结果</h2>
+      </div>
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <button
+          id="diff-word-wrap"
+          type="button"
+          class="diff-wrap-toggle"
+          aria-pressed="false"
+          title="切换长代码行自动换行"
+        >
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 6h16M4 12h12a3 3 0 0 1 0 6h-3m0 0 2-2m-2 2 2 2M4 18h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          自动换行
+        </button>
+        <div class="diff-view-switch" role="tablist" aria-label="差异视图">
+          <button id="diff-side-tab" type="button" class="diff-view-tab is-active" data-diff-view="side" role="tab" aria-selected="true">左右并排</button>
+          <button id="diff-unified-tab" type="button" class="diff-view-tab" data-diff-view="unified" role="tab" aria-selected="false">单栏合并</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="diff-stats-bar">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        <span class="diff-stat is-added"><strong id="diff-added-count">0</strong> 行新增</span>
+        <span class="diff-stat is-removed"><strong id="diff-removed-count">0</strong> 行删除</span>
+        <span id="diff-unchanged-count" class="diff-stat is-neutral">0 行未变</span>
+      </div>
+      <span id="diff-result-label" class="text-[10px] text-ink-400">等待输入</span>
+    </div>
+
+    <div id="diff-empty-state" class="diff-empty-state">
+      <span class="grid h-14 w-14 place-items-center rounded-[18px] border border-black/[0.055] bg-white text-ink-400 shadow-sm" aria-hidden="true">
+        <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none">
+          <path d="M8 5H4v5M16 19h4v-5M4 5l6 6M20 19l-6-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M14 4h6v6M10 20H4v-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <p class="mt-4 text-sm font-semibold">输入两段内容开始对比</p>
+      <p class="mt-1.5 text-xs text-ink-500">支持普通文本、JSON、代码和其他结构化内容</p>
+    </div>
+
+    <div id="diff-output" class="diff-output hidden">
+      <div id="diff-error" class="diff-error hidden" role="alert"></div>
+      <div id="diff-side-view" class="diff-view-content"></div>
+      <div id="diff-unified-view" class="diff-view-content hidden"></div>
+    </div>
+  </section>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/diff@5.2.0/dist/diff.min.js"></script>
+<script src="{{ url_for('static', path='/js/diff-tool.js') }}?v=20261128-diff-contrast"></script>
+{% endblock %}
+

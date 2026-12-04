@@ -1,0 +1,421 @@
+.jwt-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.065);
+  border-radius: 1.65rem;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 14px 40px -26px rgba(15, 23, 42, 0.32);
+  backdrop-filter: blur(12px);
+}
+
+.jwt-card-header {
+  display: flex;
+  min-height: 4.7rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.055);
+  padding: 0.85rem 1rem;
+}
+
+@media (min-width: 640px) {
+  .jwt-card-header {
+    padding-inline: 1.25rem;
+  }
+}
+
+.jwt-step-icon {
+  display: grid;
+  width: 2.45rem;
+  height: 2.45rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(79, 70, 229, 0.1);
+  border-radius: 0.8rem;
+  background: #eef2ff;
+  color: #4f46e5;
+}
+
+.jwt-status {
+  display: inline-flex;
+  min-height: 1.75rem;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 9999px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: 180ms ease;
+}
+
+.jwt-status-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 9999px;
+  background: currentColor;
+}
+
+.jwt-status.is-empty {
+  background: #f8f8fa;
+  color: #6f7480;
+}
+
+.jwt-status.is-valid {
+  border-color: rgba(16, 185, 129, 0.14);
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.jwt-status.is-error {
+  border-color: rgba(244, 63, 94, 0.14);
+  background: #fff1f2;
+  color: #e11d48;
+}
+
+.jwt-editor-shell {
+  height: 430px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.075);
+  border-radius: 1rem;
+  background: #fbfbfa;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.jwt-editor-shell:focus-within {
+  border-color: rgba(79, 70, 229, 0.3);
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.05);
+}
+
+.jwt-editor-shell.is-invalid {
+  border-color: rgba(244, 63, 94, 0.24);
+  box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.04);
+}
+
+.jwt-textarea {
+  width: 100%;
+  height: 100%;
+  resize: none;
+  overflow: auto;
+  border: 0;
+  background: transparent;
+  padding: 1rem;
+  color: #242832;
+  font-family: ui-monospace, SFMono-Regular, "Cascadia Code", Menlo, monospace;
+  font-size: 0.73rem;
+  line-height: 1.55rem;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+
+.jwt-textarea::placeholder {
+  color: #b8bbc3;
+}
+
+.jwt-error-box {
+  margin-top: 0.75rem;
+  border: 1px solid rgba(244, 63, 94, 0.14);
+  border-radius: 0.8rem;
+  background: #fff1f2;
+  padding: 0.7rem 0.8rem;
+}
+
+.jwt-action {
+  display: inline-flex;
+  min-height: 2.1rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  border-radius: 0.58rem;
+  background: #fff;
+  padding: 0.35rem 0.7rem;
+  color: #2c313d;
+  font-size: 0.67rem;
+  font-weight: 600;
+  transition: 160ms ease;
+}
+
+.jwt-action:hover {
+  border-color: rgba(0, 0, 0, 0.14);
+  background: #f8f8fa;
+  transform: translateY(-1px);
+}
+
+.jwt-action-primary {
+  border-color: #12151c;
+  background: #12151c;
+  color: #fff;
+}
+
+.jwt-action-primary:hover {
+  border-color: #000;
+  background: #000;
+}
+
+.jwt-action-muted {
+  color: #8e929c;
+}
+
+.jwt-security-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+  background: rgba(238, 242, 255, 0.48);
+  padding: 0.8rem 1.25rem;
+  color: #6366a6;
+  font-size: 0.66rem;
+  line-height: 1.25rem;
+}
+
+.jwt-summary-badge {
+  display: inline-flex;
+  min-height: 1.75rem;
+  align-items: center;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.75);
+  padding: 0.25rem 0.7rem;
+  color: #8e929c;
+  font-size: 0.63rem;
+  font-weight: 600;
+}
+
+.jwt-summary-badge.is-valid {
+  border-color: rgba(16, 185, 129, 0.12);
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.jwt-empty-state {
+  display: flex;
+  min-height: 440px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed rgba(0, 0, 0, 0.1);
+  border-radius: 1.65rem;
+  background: rgba(255, 255, 255, 0.42);
+  padding: 2rem;
+  text-align: center;
+}
+
+.jwt-result-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.065);
+  border-radius: 1.35rem;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 10px 32px -24px rgba(15, 23, 42, 0.28);
+}
+
+.jwt-result-header {
+  display: flex;
+  min-height: 3.45rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.055);
+  padding: 0.65rem 0.9rem;
+}
+
+.jwt-segment-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 0.45rem;
+  background: #eef2ff;
+  padding: 0.25rem 0.5rem;
+  color: #4f46e5;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+.jwt-segment-badge.is-payload {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.jwt-segment-badge.is-time {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.jwt-copy-button {
+  display: inline-flex;
+  min-height: 1.95rem;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  border-radius: 0.5rem;
+  background: #fff;
+  padding: 0 0.55rem;
+  color: #6f7480;
+  font-size: 0.62rem;
+  font-weight: 600;
+  transition: 160ms ease;
+}
+
+.jwt-copy-button:hover:not(:disabled) {
+  border-color: rgba(0, 0, 0, 0.14);
+  color: #12151c;
+}
+
+.jwt-copy-button.is-copied {
+  border-color: rgba(16, 185, 129, 0.16);
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.jwt-json-output {
+  min-height: 104px;
+  max-height: 320px;
+  margin: 0;
+  overflow: auto;
+  background: #0e1118;
+  padding: 1rem;
+  color: #d8dee9;
+  font-family: ui-monospace, SFMono-Regular, "Cascadia Code", Menlo, monospace;
+  font-size: 0.72rem;
+  line-height: 1.65rem;
+  white-space: pre;
+}
+
+.jwt-json-key {
+  color: #93c5fd;
+}
+
+.jwt-json-string {
+  color: #fde68a;
+}
+
+.jwt-json-number {
+  color: #67e8f9;
+}
+
+.jwt-json-boolean {
+  color: #f0abfc;
+}
+
+.jwt-json-null {
+  color: #94a3b8;
+  font-style: italic;
+}
+
+.jwt-json-punctuation {
+  color: #94a3b8;
+}
+
+.jwt-time-grid {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.85rem;
+}
+
+@media (min-width: 920px) {
+  .jwt-time-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.jwt-time-card {
+  min-width: 0;
+  border: 1px solid rgba(0, 0, 0, 0.055);
+  border-radius: 0.85rem;
+  background: #fafafa;
+  padding: 0.8rem;
+}
+
+.jwt-time-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.jwt-time-name {
+  color: #2c313d;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.jwt-time-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.18rem 0.45rem;
+  font-size: 0.55rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.jwt-time-badge.is-good {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.jwt-time-badge.is-warning {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.jwt-time-badge.is-danger {
+  background: #ffe4e6;
+  color: #be123c;
+}
+
+.jwt-time-badge.is-neutral {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.jwt-time-date {
+  margin-top: 0.7rem;
+  color: #334155;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.3rem;
+}
+
+.jwt-time-relative {
+  margin-top: 0.25rem;
+  color: #8e929c;
+  font-size: 0.61rem;
+  line-height: 1.15rem;
+}
+
+.jwt-time-empty {
+  padding: 1.25rem;
+  color: #8e929c;
+  font-size: 0.68rem;
+  text-align: center;
+}
+
+.jwt-time-empty code {
+  border-radius: 0.25rem;
+  background: #f1f5f9;
+  padding: 0.1rem 0.25rem;
+  color: #475569;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@media (max-width: 639px) {
+  .jwt-editor-shell {
+    height: 350px;
+  }
+
+  .jwt-empty-state {
+    min-height: 320px;
+  }
+
+  .jwt-json-output {
+    max-height: 260px;
+  }
+}
+

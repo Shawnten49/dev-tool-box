@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', path='/css/qrcode-tool.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-7xl px-5 pb-20 pt-10 sm:px-7 sm:pt-14 lg:px-10">
+  <div class="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+    <div>
+      <div class="mb-3 flex items-center gap-2 text-xs font-medium text-ink-500">
+        <a class="transition-colors hover:text-ink-950" href="/">工具箱</a>
+        <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>二维码生成器与解码器</span>
+      </div>
+      <h1 class="text-3xl font-semibold tracking-[-0.04em] sm:text-[2.6rem]">生成、下载，快速识别</h1>
+      <p class="mt-3 max-w-2xl text-sm leading-6 text-ink-500 sm:text-base">
+        实时生成可定制二维码，或从截图和图片中直接提取内容。
+      </p>
+    </div>
+    <div class="flex w-fit items-center gap-2 rounded-full border border-lime-200/80 bg-lime-50 px-3.5 py-2 text-xs font-medium text-lime-700">
+      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3.5 19 6v5.4c0 4.2-2.9 7.6-7 9.1-4.1-1.5-7-4.9-7-9.1V6l7-2.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      所有处理均在本地完成
+    </div>
+  </div>
+
+  <div class="qr-tabs" role="tablist" aria-label="二维码工具">
+    <button id="qr-generate-tab" type="button" class="qr-tab is-active" role="tab" aria-selected="true" aria-controls="qr-generate-panel">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/><rect x="14.5" y="3.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/><rect x="3.5" y="14.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/><path d="M15 15h2v2h-2zM19 15h1.5v5H16v-2h-2v2h-1.5v-3H15v-2h2z" fill="currentColor"/></svg>
+      生成二维码
+    </button>
+    <button id="qr-scan-tab" type="button" class="qr-tab" role="tab" aria-selected="false" aria-controls="qr-scan-panel">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4M8 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      识别二维码
+    </button>
+  </div>
+
+  <div id="qr-generate-panel" class="qr-panel" role="tabpanel" aria-labelledby="qr-generate-tab">
+    <div class="qr-generator-grid">
+      <section class="qr-card">
+        <div class="qr-card-header">
+          <div>
+            <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-400">Generator</p>
+            <h2 class="mt-1 text-base font-semibold tracking-[-0.02em]">二维码内容与样式</h2>
+          </div>
+          <span id="qr-generate-status" class="qr-status is-empty">
+            <span class="qr-status-dot"></span>
+            <span id="qr-generate-status-label">等待输入</span>
+          </span>
+        </div>
+
+        <div class="p-4 sm:p-5">
+          <label for="qr-content" class="qr-label">网址或文本</label>
+          <textarea id="qr-content" class="qr-content-input mt-2" spellcheck="false" aria-label="二维码内容" placeholder="输入网址、普通文本或任意需要编码的内容…"></textarea>
+          <div class="mt-2 flex items-center justify-between gap-3">
+            <p id="qr-content-error" class="text-[10px] text-rose-500"></p>
+            <span id="qr-content-meta" class="text-[10px] text-ink-400">0 字符</span>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button id="qr-load-example" type="button" class="qr-preset">填入示例</button>
+            <button id="qr-clear-content" type="button" class="qr-text-button">清空</button>
+          </div>
+
+          <div class="mt-5">
+            <p class="qr-label">二维码尺寸</p>
+            <div class="qr-size-switch mt-2" role="group" aria-label="二维码尺寸">
+              <button type="button" data-qr-size="200">200 px</button>
+              <button type="button" data-qr-size="300" class="is-active">300 px</button>
+              <button type="button" data-qr-size="500">500 px</button>
+            </div>
+          </div>
+
+          <div class="mt-5 grid grid-cols-2 gap-3">
+            <label class="qr-color-control">
+              <span>前景色</span>
+              <span class="qr-color-row">
+                <input id="qr-foreground" type="color" value="#111827" aria-label="二维码前景色">
+                <code id="qr-foreground-value">#111827</code>
+              </span>
+            </label>
+            <label class="qr-color-control">
+              <span>背景色</span>
+              <span class="qr-color-row">
+                <input id="qr-background" type="color" value="#ffffff" aria-label="二维码背景色">
+                <code id="qr-background-value">#FFFFFF</code>
+              </span>
+            </label>
+          </div>
+
+          <div class="mt-5">
+            <p class="qr-label">容错级别</p>
+            <div class="qr-level-switch mt-2" role="group" aria-label="二维码容错级别">
+              <button type="button" data-qr-level="L">L <small>7%</small></button>
+              <button type="button" data-qr-level="M">M <small>15%</small></button>
+              <button type="button" data-qr-level="Q" class="is-active">Q <small>25%</small></button>
+              <button type="button" data-qr-level="H">H <small>30%</small></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="qr-card qr-preview-card">
+        <div class="qr-card-header">
+          <div>
+            <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-400">Live Preview</p>
+            <h2 class="mt-1 text-base font-semibold tracking-[-0.02em]">实时预览</h2>
+          </div>
+          <span id="qr-preview-size" class="qr-preview-meta">300 × 300</span>
+        </div>
+        <div class="qr-preview-area">
+          <div id="qr-code-container" class="qr-code-container"></div>
+          <div id="qr-preview-empty" class="qr-preview-empty">
+            <span class="grid h-14 w-14 place-items-center rounded-2xl border border-black/[0.06] bg-white text-ink-300 shadow-sm" aria-hidden="true">
+              <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.6"/><rect x="14.5" y="3.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.6"/><rect x="3.5" y="14.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.6"/><path d="M15 15h2v2h-2zM19 15h1.5v5H16v-2h-2v2h-1.5v-3H15v-2h2z" fill="currentColor"/></svg>
+            </span>
+            <p class="mt-4 text-sm font-medium">输入内容后自动生成</p>
+            <p class="mt-1 text-xs text-ink-400">可使用网址、文本或本地开发地址</p>
+          </div>
+        </div>
+        <div class="qr-preview-footer">
+          <p class="text-[10px] text-ink-400">高容错级别可提升破损二维码的识别率</p>
+          <button id="qr-download" type="button" class="qr-download" disabled>
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v12m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            下载 PNG
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="qr-scan-panel" class="qr-panel hidden" role="tabpanel" aria-labelledby="qr-scan-tab">
+    <div class="qr-scanner-grid">
+      <section class="qr-card">
+        <div class="qr-card-header">
+          <div>
+            <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-400">Local Decoder</p>
+            <h2 class="mt-1 text-base font-semibold tracking-[-0.02em]">导入二维码图片</h2>
+          </div>
+          <button id="qr-paste-image" type="button" class="qr-paste-button">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="5" width="11" height="15" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M16 5V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            粘贴截图
+          </button>
+        </div>
+
+        <div class="p-4 sm:p-5">
+          <label id="qr-image-dropzone" for="qr-image-input" class="qr-image-dropzone">
+            <input id="qr-image-input" type="file" accept="image/*" class="sr-only">
+            <span id="qr-upload-state">
+              <span class="qr-upload-icon" aria-hidden="true">
+                <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <p class="text-base font-semibold">拖拽二维码图片，或点击选择</p>
+              <p class="mt-2 text-xs text-ink-500">也可以直接按 Ctrl+V / Cmd+V 粘贴截图</p>
+            </span>
+          </label>
+
+          <div id="qr-image-preview-wrap" class="qr-image-preview-wrap hidden">
+            <img id="qr-image-preview" alt="待识别二维码图片">
+            <div class="qr-image-preview-actions">
+              <span id="qr-image-meta" class="text-[10px] text-white/70"></span>
+              <div class="flex gap-2">
+                <button id="qr-image-change" type="button" class="qr-image-action">更换图片</button>
+                <button id="qr-image-clear" type="button" class="qr-image-action">清除</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 flex items-center justify-between gap-3">
+            <p id="qr-scan-status" class="flex items-center gap-1.5 text-[11px] text-ink-500">
+              <span id="qr-scan-dot" class="h-1.5 w-1.5 rounded-full bg-ink-300"></span>
+              <span id="qr-scan-label">等待导入图片</span>
+            </p>
+            <span class="hidden text-[10px] text-ink-400 sm:inline">图像不会离开浏览器</span>
+          </div>
+          <div id="qr-scan-error" class="qr-error hidden" role="alert"></div>
+        </div>
+      </section>
+
+      <section class="qr-card qr-result-card">
+        <div class="qr-card-header">
+          <div>
+            <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-400">Decoded Result</p>
+            <h2 class="mt-1 text-base font-semibold tracking-[-0.02em]">识别结果</h2>
+          </div>
+          <span id="qr-result-badge" class="qr-result-badge">尚未识别</span>
+        </div>
+        <div class="p-4 sm:p-5">
+          <div id="qr-result-empty" class="qr-result-empty">
+            <span class="grid h-12 w-12 place-items-center rounded-2xl bg-ink-50 text-ink-300" aria-hidden="true">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4M8 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <p class="mt-4 text-sm font-medium">导入图片后自动识别</p>
+            <p class="mt-1 text-xs text-ink-400">支持包含二维码的普通截图</p>
+          </div>
+
+          <div id="qr-result-content" class="hidden">
+            <p class="qr-label">解码内容</p>
+            <pre id="qr-decoded-text" class="qr-decoded-text mt-2"></pre>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button id="qr-copy-result" type="button" class="qr-result-action">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                复制内容
+              </button>
+              <a id="qr-open-link" href="#" target="_blank" rel="noopener noreferrer" class="qr-result-action qr-result-action-link hidden">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 5h5v5M19 5l-9 9M19 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                打开链接
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="{{ url_for('static', path='/js/qrcode-tool.js') }}"></script>
+{% endblock %}
+

@@ -1,0 +1,14 @@
+{
+  "name": "devtoolbox",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "assets": "sh scripts/sync_public_assets.sh",
+    "worker": "sh scripts/prepare_worker_bundle.sh",
+    "dev": "uv run pywrangler dev",
+    "deploy": "uv run pywrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.114.0"
+  }
+}

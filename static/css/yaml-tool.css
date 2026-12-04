@@ -1,0 +1,416 @@
+.yaml-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid rgba(0, 0, 0, 0.065);
+  border-radius: 1.1rem;
+  background: rgba(255, 255, 255, 0.86);
+  padding: 0.8rem;
+  box-shadow: 0 10px 30px -24px rgba(15, 23, 42, 0.3);
+  backdrop-filter: blur(12px);
+}
+
+.yaml-convert-button {
+  display: inline-flex;
+  min-height: 2.45rem;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 0.65rem;
+  background: #fff;
+  padding: 0 0.8rem;
+  color: #2c313d;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.67rem;
+  font-weight: 700;
+  transition: 160ms ease;
+}
+
+.yaml-convert-button:hover {
+  border-color: rgba(0, 0, 0, 0.14);
+  background: #f8f8fa;
+  transform: translateY(-1px);
+}
+
+.yaml-convert-button.is-primary {
+  border-color: #12151c;
+  background: #12151c;
+  color: #fff;
+}
+
+.yaml-control {
+  display: flex;
+  min-width: 108px;
+  flex-direction: column;
+  gap: 0.3rem;
+  color: #6f7480;
+  font-size: 0.58rem;
+  font-weight: 500;
+}
+
+.yaml-control select,
+.yaml-example-select {
+  height: 2.4rem;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 0.62rem;
+  background: #fbfbfa;
+  padding: 0 0.6rem;
+  color: #2c313d;
+  font-size: 0.66rem;
+  outline: none;
+}
+
+.yaml-control select:focus,
+.yaml-example-select:focus {
+  border-color: rgba(202, 138, 4, 0.3);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(202, 138, 4, 0.045);
+}
+
+.yaml-example-select {
+  min-width: 180px;
+}
+
+.yaml-example-button {
+  height: 2.4rem;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  border-radius: 0.62rem;
+  background: #fff;
+  padding: 0 0.7rem;
+  color: #6f7480;
+  font-size: 0.64rem;
+  font-weight: 600;
+  transition: 150ms ease;
+}
+
+.yaml-example-button:hover {
+  border-color: rgba(202, 138, 4, 0.2);
+  background: #fefce8;
+  color: #a16207;
+}
+
+.yaml-workspace-grid {
+  display: grid;
+  min-width: 0;
+  gap: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .yaml-workspace-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.yaml-editor-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.065);
+  border-radius: 1.5rem;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 12px 36px -26px rgba(15, 23, 42, 0.3);
+  backdrop-filter: blur(12px);
+}
+
+.yaml-editor-header {
+  display: flex;
+  min-height: 4.7rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.055);
+  padding: 0.75rem 1rem;
+}
+
+.yaml-language-badge {
+  display: inline-flex;
+  min-width: 3rem;
+  justify-content: center;
+  border-radius: 0.45rem;
+  background: #fef9c3;
+  padding: 0.3rem 0.48rem;
+  color: #a16207;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6rem;
+  font-weight: 700;
+}
+
+.yaml-language-badge.is-json {
+  background: #ecfeff;
+  color: #0e7490;
+}
+
+.yaml-validity {
+  display: inline-flex;
+  min-height: 1.65rem;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.2rem 0.5rem;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 0.57rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.yaml-validity.is-valid {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.yaml-validity.is-error {
+  background: #fff1f2;
+  color: #e11d48;
+}
+
+.yaml-icon-button {
+  display: grid;
+  width: 1.95rem;
+  height: 1.95rem;
+  place-items: center;
+  border: 1px solid rgba(0, 0, 0, 0.065);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #6f7480;
+  transition: 150ms ease;
+}
+
+.yaml-icon-button:hover {
+  border-color: rgba(0, 0, 0, 0.14);
+  background: #f8f8fa;
+  color: #12151c;
+}
+
+.yaml-icon-button.is-copied {
+  border-color: rgba(16, 185, 129, 0.16);
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.yaml-code-editor {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  height: 580px;
+  margin: 0.8rem;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.075);
+  border-radius: 0.9rem;
+  background: #0e1118;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.yaml-code-editor.is-json {
+  background: #0d1219;
+}
+
+.yaml-code-editor:focus-within {
+  border-color: rgba(202, 138, 4, 0.38);
+  box-shadow: 0 0 0 4px rgba(202, 138, 4, 0.055);
+}
+
+.yaml-code-editor.is-json:focus-within {
+  border-color: rgba(8, 145, 178, 0.38);
+  box-shadow: 0 0 0 4px rgba(8, 145, 178, 0.055);
+}
+
+.yaml-gutter {
+  overflow: hidden;
+  border-right: 1px solid rgba(255, 255, 255, 0.065);
+  background: #111620;
+  color: #596171;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  line-height: 1.65rem;
+  text-align: right;
+  user-select: none;
+}
+
+.yaml-line-numbers {
+  padding: 0.8rem 0;
+}
+
+.yaml-line-numbers span {
+  display: block;
+  min-height: 1.65rem;
+  padding-right: 0.6rem;
+}
+
+.yaml-line-numbers span.is-error {
+  background: rgba(244, 63, 94, 0.12);
+  color: #fb7185;
+  font-weight: 700;
+}
+
+.yaml-code-area {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.yaml-highlight-pre {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 0.8rem 0.9rem;
+  color: #d8dee9;
+  font-family: ui-monospace, SFMono-Regular, "Cascadia Code", Menlo, monospace;
+  font-size: 0.74rem;
+  line-height: 1.65rem;
+  white-space: pre;
+  tab-size: 2;
+  pointer-events: none;
+}
+
+.yaml-highlight-pre code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  background: transparent !important;
+  font: inherit !important;
+  line-height: inherit !important;
+  text-shadow: none !important;
+  white-space: pre;
+}
+
+.yaml-textarea {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  overflow: auto;
+  border: 0;
+  background: transparent;
+  padding: 0.8rem 0.9rem;
+  color: transparent;
+  caret-color: #fde68a;
+  font-family: ui-monospace, SFMono-Regular, "Cascadia Code", Menlo, monospace;
+  font-size: 0.74rem;
+  line-height: 1.65rem;
+  outline: none;
+  tab-size: 2;
+  white-space: pre;
+  -webkit-text-fill-color: transparent;
+}
+
+.yaml-code-editor.is-json .yaml-textarea {
+  caret-color: #67e8f9;
+}
+
+.yaml-textarea.is-plain {
+  color: #d8dee9;
+  -webkit-text-fill-color: #d8dee9;
+}
+
+.yaml-textarea::placeholder {
+  color: #596171;
+  -webkit-text-fill-color: #596171;
+}
+
+.yaml-textarea::selection {
+  background: rgba(202, 138, 4, 0.24);
+}
+
+.yaml-code-editor.is-json .yaml-textarea::selection {
+  background: rgba(8, 145, 178, 0.24);
+}
+
+.yaml-highlight-pre .token.property,
+.yaml-highlight-pre .token.key,
+.yaml-highlight-pre .token.atrule {
+  color: #93c5fd;
+}
+
+.yaml-highlight-pre .token.string,
+.yaml-highlight-pre .token.scalar {
+  color: #fde68a;
+}
+
+.yaml-highlight-pre .token.number,
+.yaml-highlight-pre .token.boolean {
+  color: #67e8f9;
+}
+
+.yaml-highlight-pre .token.null,
+.yaml-highlight-pre .token.keyword {
+  color: #c4b5fd;
+}
+
+.yaml-highlight-pre .token.punctuation,
+.yaml-highlight-pre .token.operator {
+  color: #94a3b8;
+}
+
+.yaml-highlight-pre .token.comment {
+  color: #64748b;
+  font-style: italic;
+}
+
+.yaml-highlight-pre .token.anchor {
+  color: #f0abfc;
+}
+
+.yaml-editor-footer {
+  display: flex;
+  min-height: 2.7rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+  padding: 0.55rem 1.1rem;
+  color: #8e929c;
+  font-size: 0.58rem;
+}
+
+.yaml-error-panel {
+  margin-top: 1rem;
+  border: 1px solid rgba(244, 63, 94, 0.16);
+  border-radius: 1rem;
+  background: #fff5f6;
+  padding: 0.9rem;
+}
+
+.yaml-error-excerpt {
+  margin-top: 0.55rem;
+  overflow-x: auto;
+  border: 1px solid rgba(244, 63, 94, 0.1);
+  border-radius: 0.55rem;
+  background: rgba(255, 255, 255, 0.72);
+  padding: 0.55rem 0.65rem;
+  color: #7f1d1d;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.67rem;
+  line-height: 1.25rem;
+  white-space: pre;
+}
+
+@media (max-width: 639px) {
+  .yaml-toolbar {
+    display: block;
+  }
+
+  .yaml-toolbar > div + div {
+    margin-top: 0.75rem;
+  }
+
+  .yaml-control {
+    flex: 1;
+  }
+
+  .yaml-code-editor {
+    height: 480px;
+    margin-inline: 0.65rem;
+  }
+
+  .yaml-example-select {
+    min-width: 0;
+    flex: 1;
+  }
+}
+

@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "devtoolbox",
+  "main": ".worker-bundle/main.py",
+  "base_dir": "./.worker-bundle",
+  "compatibility_date": "2026-12-02",
+  "compatibility_flags": [
+    "python_workers"
+  ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": false
+  },
+  "build": {
+    "command": "sh scripts/prepare_worker_bundle.sh"
+  },
+  "routes": [
+    {
+      "pattern": "tool.shawn99.top",
+      "custom_domain": true
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

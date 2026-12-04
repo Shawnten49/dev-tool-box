@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DevToolBox - 快速、简洁、隐私优先的在线开发者工具箱。">
+  <title>{% block title %}{{ page_title }}{% endblock %} · DevToolBox</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', path='/favicon.svg') }}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: {
+              950: "#0b0d12",
+              900: "#12151c",
+              800: "#1c202a",
+              700: "#2c313d",
+              500: "#6f7480",
+              300: "#b8bbc3",
+              100: "#f0f1f4",
+              50: "#f8f8fa"
+            }
+          },
+          fontFamily: {
+            sans: ["Inter", "SF Pro Display", "PingFang SC", "Microsoft YaHei", "system-ui", "sans-serif"],
+            mono: ["SFMono-Regular", "Cascadia Code", "Liberation Mono", "Menlo", "monospace"]
+          },
+          boxShadow: {
+            soft: "0 20px 60px -24px rgba(15, 23, 42, 0.22)",
+            card: "0 1px 2px rgba(15,23,42,.03), 0 10px 32px -20px rgba(15,23,42,.28)"
+          },
+          keyframes: {
+            float: {
+              "0%, 100%": { transform: "translateY(0)" },
+              "50%": { transform: "translateY(-8px)" }
+            },
+            shimmer: {
+              "0%": { backgroundPosition: "200% 0" },
+              "100%": { backgroundPosition: "-200% 0" }
+            }
+          },
+          animation: {
+            float: "float 7s ease-in-out infinite",
+            shimmer: "shimmer 2.2s linear infinite"
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', path='/css/app.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="min-h-screen bg-[#f7f7f5] text-ink-950 antialiased">
+  <div class="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[520px] overflow-hidden">
+    <div class="absolute -left-40 -top-56 h-[480px] w-[480px] rounded-full bg-amber-100/50 blur-3xl"></div>
+    <div class="absolute -right-40 -top-48 h-[520px] w-[520px] rounded-full bg-violet-100/45 blur-3xl"></div>
+  </div>
+
+  <header class="sticky top-0 z-40 border-b border-black/[0.055] bg-[#f7f7f5]/80 backdrop-blur-xl">
+    <nav class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-7 lg:px-10" aria-label="主导航">
+      <a href="/" class="group flex items-center gap-3 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ink-950/20">
+        <span class="grid h-9 w-9 place-items-center rounded-[11px] bg-ink-950 text-white shadow-lg shadow-black/10 transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105">
+          <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5M13.3 4.5l-2.6 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="text-[15px] font-semibold tracking-[-0.02em]">DevToolBox</span>
+      </a>
+
+      <div class="flex items-center gap-2">
+        {% if active_page != 'home' %}
+        <a href="/" class="nav-pill">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="hidden sm:inline">返回首页</span>
+        </a>
+        {% endif %}
+        <span class="hidden items-center gap-2 rounded-full border border-emerald-200/70 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 sm:flex">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+          本地处理 · 隐私安全
+        </span>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-5 py-9 text-xs text-ink-500 sm:flex-row sm:px-7 lg:px-10">
+    <p>© <span id="current-year"></span> DevToolBox. 专注于效率与隐私。</p>
+    <p class="flex items-center gap-1.5">
+      Crafted with
+      <svg class="h-3.5 w-3.5 text-rose-400" viewBox="0 0 24 24" fill="currentColor" aria-label="love">
+        <path d="M12 21.35 10.55 20C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09A6.01 6.01 0 0 1 16.5 3C19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z"/>
+      </svg>
+      FastAPI + Tailwind CSS
+    </p>
+  </footer>
+
+  <div id="toast-region" class="pointer-events-none fixed bottom-5 left-1/2 z-[100] flex -translate-x-1/2 flex-col items-center gap-2" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="{{ url_for('static', path='/js/common.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
+

@@ -1,0 +1,18 @@
+[project]
+name = "devtoolbox"
+version = "1.0.0"
+description = "A fast, privacy-first collection of developer tools."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.115,<0.142",
+    "jinja2>=3.1,<4.0",
+    "markupsafe>=3.0,<4.0",
+]
+
+[dependency-groups]
+dev = [
+    "uvicorn[standard]>=0.32,<1.0",
+    "workers-py>=1.17.9,<2.0",
+    "workers-runtime-sdk>=1.9.7,<2.0",
+]
